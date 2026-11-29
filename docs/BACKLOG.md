@@ -516,3 +516,16 @@ de los pasos 2 y 4 no es negociable.
 menores del raíz (`~all` → `-all`, `sp=` explícito, `v=spf1 -all` en `mfa`) están
 evaluados y descartados por ahora en la tabla de [`DMARC.md` §4](DMARC.md) — no volver a
 abrirlos sin leer esa tabla primero.
+
+---
+
+## 7. Pendientes del rediseño de noviembre de 2026
+
+Salieron al publicar el rediseño de las páginas de Eficore (`docs/LENGUAJE-VISUAL.md`, sección
+«Páginas de Eficore: la identidad de la herramienta»).
+
+- **La imagen para compartir en redes es la anterior.** Al compartir la página en una red
+  social sale la imagen del diseño viejo.
+- **Contraste bajo del encabezado de `/eficore/`.** Ya venía de antes del rediseño.
+- **Un texto gris de 11 px en la portada.** Hay que subirlo de tamaño o de contraste.
+- **Enviar las direcciones a Google Search Console.** Lo hace JC (CLAUDE.md, sección 3).

@@ -227,3 +227,53 @@ tienen algo más distintivo que esta fórmula: la secuencia en canvas y la taza.
 Ahí la receta se aplica **a las secciones de contenido que van debajo del hero**,
 no al hero. Reemplazar una animación propia por esta fórmula sería cambiar algo
 único por algo repetible.
+
+---
+
+## Páginas de Eficore: la identidad de la herramienta
+
+En noviembre de 2026 las páginas de Eficore pasaron a la identidad de la herramienta
+misma, para que lo que el prospecto ve en la web sea lo que ve al abrir la app.
+
+**Páginas:** `eficore/index.html`, `eficore/alternativa-panamena/index.html` y
+`eficore/ley-81/index.html`. En la portada `index.html` solo cambiaron los íconos y una captura.
+
+**Colores**
+
+| Uso | Valor |
+|---|---|
+| Fondo | `#E4E5E2` |
+| Panel | `#FCFCFA` |
+| Texto | `#12314F` |
+| Texto secundario | `#3E5A76` |
+| Primario | `#1B4B7A` |
+| Terracota de marca, solo en la taza | `#C2410C` |
+
+**Íconos.** Un juego propio, estilo «mancha de café» (la opción A de
+`docs/rediseno-2026-11/muestra-iconos.html`). No son de librería. Se quitaron las diagonales
+del rótulo de precios.
+
+**Capturas.** Reales, de la herramienta corriendo en local con datos de mentira; se generan con
+`tools/capturas-eficore/`. Siete imágenes en `public/`:
+
+- `eficore-bandeja-escritorio.jpg`
+- `eficore-bandeja-oscuro.jpg`
+- `eficore-bandeja-telefono.jpg`
+- `eficore-bandeja-nota.jpg`
+- `eficore-bandeja-nota-angosta.jpg`
+- `eficore-campana-nueva.jpg`
+- `eficore-entrar.jpg`
+
+La de la nota en teléfono es un recorte continuo de la captura real, para que el pie
+«Captura real» sea verdad.
+
+**Cómo se comprobó al publicar**
+
+- Las cuatro páginas y las siete imágenes responden 200.
+- Las páginas legales no cambiaron.
+- El rastreador de Meta recibe 200 antes y después.
+- `/jc` sigue siendo la tarjeta.
+- Una ruta inventada también responde 200 con la portada, así que las comprobaciones miran el
+  contenido, no el código de respuesta.
+
+Los encargos con los que se hizo están en `docs/rediseno-2026-11/`.
