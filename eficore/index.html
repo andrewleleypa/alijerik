@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-luz="dia">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eficore — La plataforma de WhatsApp para equipos</title>
   <meta name="description" content="Eficore: inbox de WhatsApp supervisable para equipos en Panamá. 5 usuarios por US$39 al mes, campañas con baja certificada y cumplimiento de la Ley 81." />
+  <link rel="canonical" href="https://alijerik.com/eficore/" />
+  <meta name="theme-color" content="#E4E5E2" />
   <link rel="icon" href="/eficore-favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/svg+xml" href="/eficore-favicon.svg" />
   <link rel="apple-touch-icon" href="/eficore-favicon-180.png" />
@@ -17,781 +19,365 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <!-- Display con carácter: Bricolage Grotesque (títulos); el cuerpo sigue en la sans del sistema -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Eficore","description":"Eficore: inbox de WhatsApp supervisable para equipos en Panamá. 5 usuarios por US$39 al mes, campañas con baja certificada y cumplimiento de la Ley 81.","url":"https://alijerik.com/eficore/","applicationCategory":"BusinessApplication","operatingSystem":"Web","publisher":{"@type":"Organization","name":"Alijerik","url":"https://alijerik.com/"},"offers":{"@type":"Offer","price":"39","priceCurrency":"USD","description":"Plan mensual con 5 usuarios incluidos"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alijerik","item":"https://alijerik.com/"},{"@type":"ListItem","position":2,"name":"Eficore","item":"https://alijerik.com/eficore/"}]}]}</script>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    :root{
-      --espresso:#17120D; --espuma:#FBF5EA; --leche:#E8D3B0;
-      --terracota:#C2410C; --terracota-luz:#E8743C; --arena:#A8957E;
-      /* Identidad de la herramienta */
-      --lienzo:#E4E5E2; --panel:#FCFCFA; --tinta:#12314F; --tinta-2:#3E5A76; --azul:#1B4B7A;
-      --sobre-azul:#D3E0EE; --r:12px;
-      --sombra:0 2px 4px rgba(20,26,34,.06), 0 12px 28px rgba(20,26,34,.09);
-      --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-    }
-    html{scroll-behavior:auto}
-    body{
-      background:var(--espresso); color:var(--espuma);
-      font-family:"Segoe UI",system-ui,sans-serif;
-    }
-    a:focus-visible,button:focus-visible{outline:2px solid var(--terracota-luz);outline-offset:3px;border-radius:6px}
-    /* ── Escenario fijo ── */
-    #stage{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity 1.1s ease}
-    #stage.on{opacity:1}
-    #seq{position:absolute;inset:0;width:100%;height:100%;display:block}
-    .vignette{
-      position:absolute;inset:0;pointer-events:none;
-      background:
-        radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(23,18,13,.55) 100%),
-        linear-gradient(to bottom, rgba(23,18,13,.35), transparent 22%, transparent 72%, rgba(23,18,13,.6));
-    }
-    /* ── Marca ── */
-    .brand{
-      position:fixed;top:26px;left:34px;z-index:6;
-      display:flex;align-items:baseline;gap:10px;
-      letter-spacing:.18em;font-size:13px;font-weight:700;user-select:none;
-      font-family:var(--display);
-      text-shadow:0 1px 12px rgba(23,18,13,.8);
-    }
-    .brand small{letter-spacing:.08em;font-weight:400;color:var(--arena);font-size:11px;font-family:"Segoe UI",system-ui,sans-serif}
-    /* ── Textos coreografiados ── */
-    .stage-text{
-      position:fixed;z-index:5;left:50%;transform:translate(-50%,12px);
-      width:min(88vw,760px);text-align:center;opacity:0;pointer-events:none;
-      text-shadow:0 2px 24px rgba(23,18,13,.85), 0 1px 6px rgba(23,18,13,.9);
-    }
-    .stage-text h2{font-family:var(--display);font-size:clamp(30px,5.4vw,58px);font-weight:700;line-height:1.08;letter-spacing:-.015em}
-    .stage-text p{margin-top:14px;font-size:clamp(15px,2vw,19px);color:var(--leche)}
-    #t1,#t2{top:44%}
-    #t3{top:42%}
-    /* ── EL VELO DEL BLOQUE FINAL ──
-       MEDIDO con scripts/medir-hero.mjs (captura de VIEWPORT parando la timeline de
-       GSAP; el medidor general no puede ver esto, ver docs/BACKLOG.md).
-       Antes de este arreglo fallaban TRES de cuatro sobre la espuma clara, incluido
-       el propio wordmark de 96px: EFICORE 2.35:1, .sub 1.8:1, cta--precios 3.32:1.
-       Ahora: 4.08 / 8.29 / 4.77 / 6.04 — los cuatro pasan.
-
-       DOS TRAMPAS DEL RADIAL-GRADIENT que costaron tres iteraciones:
-       1. `closest-side` en una caja ANCHA Y BAJA calcula el radio contra el lado
-          CORTO: el velo era un circulo vertical diminuto que moria antes del .sub.
-       2. Si la elipse se pasa del borde de la caja, el `border-radius` la RECORTA
-          con alfa todavia alta y aparece un rectangulo visible flotando sobre la
-          foto. Por eso los radios son 50%/52% centrados en 50% 50%: asi el degradado
-          llega a transparente JUSTO dentro de la caja por los cuatro lados y no hay
-          ningun borde.
-
-       LA TENSION QUE NO SE PUDO RESOLVER, y por que quedo asi:
-       el wordmark va ALTO en la caja, asi que el velo tiene que estirarse hacia
-       arriba para taparlo — y estirarlo es lo que lo hace tocar el borde superior.
-       Se probo la version simetrica (50%/52% centrada en 50% 50%), que no toca
-       ningun borde: EFICORE cae a 2.55:1 y FALLA. Con 50%/64% centrada en 50% 44%
-       pasan las cuatro y queda una LINEA HORIZONTAL TENUE arriba, donde el
-       degradado se corta con alfa ~.45 contra el borde de la caja.
-       Se eligio la legibilidad. Si algun dia molesta la linea, la salida NO es
-       bajar el velo: es mover el wordmark mas al centro del bloque. */
-    #t4{top:38%;pointer-events:auto;padding:48px 20px 56px;border-radius:32px;
-        background:radial-gradient(ellipse 50% 64% at 50% 44%, rgba(23,18,13,.93), rgba(23,18,13,.78) 46%, rgba(23,18,13,.34) 74%, transparent 97%)}
-    #t4 .wordmark{font-family:var(--display);font-size:clamp(44px,8vw,96px);font-weight:800;letter-spacing:.12em}
-    #t4 .sub{margin-top:6px;color:var(--leche);letter-spacing:.1em;font-size:clamp(12px,1.6vw,15px)}
-    #t4 .cta{
-      display:inline-block;margin-top:30px;padding:15px 34px;border-radius:999px;
-      background:var(--terracota);color:var(--espuma);text-decoration:none;
-      font-weight:600;letter-spacing:.06em;font-size:15px;
-      box-shadow:0 8px 32px rgba(194,65,12,.45);
-      transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
-    }
-    #t4 .cta:hover{transform:translateY(-2px);background:var(--terracota-luz);box-shadow:0 12px 40px rgba(232,116,60,.5)}
-    #t4 .cta--precios{
-      display:block;margin:18px auto 0;width:max-content;padding:6px 10px;
-      color:var(--leche);text-decoration:none;font-size:13px;letter-spacing:.08em;
-      border-bottom:1px solid rgba(232,211,176,.35);transition:color .25s, border-color .25s;
-    }
-    #t4 .cta--precios:hover{color:var(--espuma);border-color:var(--terracota-luz)}
-    /* ── Hint de scroll ── */
-    #hint{
-      position:fixed;bottom:34px;left:50%;transform:translateX(-50%);z-index:5;
-      font-size:11px;letter-spacing:.3em;color:var(--leche);opacity:.85;
-      text-shadow:0 1px 10px rgba(23,18,13,.9);transition:opacity .5s;
-    }
-    #hint::after{
-      content:"";display:block;width:1px;height:34px;margin:10px auto 0;
-      background:linear-gradient(to bottom,var(--leche),transparent);
-      animation:drip 1.6s ease-in-out infinite;
-    }
-    @keyframes drip{0%{transform:scaleY(.2);transform-origin:top}55%{transform:scaleY(1)}100%{transform:scaleY(.2);transform-origin:top;opacity:0}}
-    /* ── Loader ── */
-    #loader{
-      position:fixed;inset:0;z-index:10;background:var(--espresso);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-      transition:opacity .6s ease;
-    }
-    #loader .lw{letter-spacing:.24em;font-weight:700;font-size:15px;font-family:var(--display)}
-    #loader .bar{width:min(52vw,260px);height:2px;background:#2A2019;border-radius:2px;overflow:hidden}
-    #loader .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--terracota),var(--terracota-luz));transition:width .2s}
-    /* ── Pista de scroll ── */
-    #track{height:560vh}
-
-    /* ══ PRODUCTO: la identidad de la herramienta, sobre el lienzo claro ══
-       El tramo transparente de 70px deja ver el inicio oscuro detrás del primer panel. */
-    .product{
-      position:relative;z-index:8;color:var(--tinta);overflow-x:clip;
-      background:linear-gradient(to bottom,transparent 70px,var(--lienzo) 70px);
-    }
-    .product a:focus-visible{outline:2px solid var(--azul);outline-offset:3px;border-radius:6px}
-    .banda a:focus-visible{outline-color:var(--panel)}
-    .product h1,.product h2,.product h3{font-family:var(--display);font-weight:700;line-height:1.1;letter-spacing:-.015em}
-    .product h1,.product h2{font-size:clamp(28px,4.2vw,44px)}
-    .lead{margin-top:16px;font-size:clamp(15px,1.9vw,18px);color:var(--tinta-2);line-height:1.6;max-width:560px}
-    .pie{margin-top:14px;font-size:12px;color:var(--tinta-2);letter-spacing:.02em;line-height:1.6;max-width:520px}
-
-    /* Íconos propios, estilo «mancha de café»: mancha de color detrás, dibujo a mano alzada encima.
-       Fuente única de los colores: .m-* sobre fondo claro; con .osc, la versión clara para fondo oscuro. */
-    .ia{width:52px;height:52px;flex:none;display:block;--ink:#12314F}
-    .ia.osc{--ink:#FCFCFA}
-    .m-terra{--c:#C2410C}.m-miel{--c:#C98A12}.m-oliva{--c:#6B7A2A}.m-azul{--c:#5C8FC4}.m-cafe{--c:#7A4A2B}.m-rosa{--c:#D08A6B}
-    .osc.m-terra{--c:#E0643A}.osc.m-miel{--c:#E3A62E}.osc.m-oliva{--c:#9BAE4A}.osc.m-azul{--c:#9DBCE0}.osc.m-cafe{--c:#D2A06E}.osc.m-rosa{--c:#E8A98C}
-    .vb{width:20px;height:20px;flex:none;display:block;--c:#1B4B7A}
-    .vb--osc{--c:#F2C14E}
-    .chip .ia{width:62px;height:62px}
-    .hay-motivo{position:relative;z-index:0}
-    .motif{position:absolute;pointer-events:none;user-select:none;z-index:-1;opacity:.06}
-    .motif--swirl{top:-40px;right:-150px;width:520px}
-    .motif--grano{left:-310px;top:140px;width:300px}
-    .motif--heart{right:-210px;bottom:-70px;width:300px;opacity:.05}
-    .motif--vapor-b{top:-60px;left:-330px;width:460px}
-
-    /* Reveal en CSS puro: nunca baja de .3 */
-    @media (prefers-reduced-motion:no-preference){
-      @supports (animation-timeline:view()){
-        .reveal{animation:reveal-in linear both;animation-timeline:view();animation-range:entry 4% cover 26%}
-        @keyframes reveal-in{from{opacity:.3;transform:translateY(22px)}to{opacity:1;transform:none}}
-      }
-    }
-
-    /* 1 · Producto: panel que sube sobre el inicio; la captura se sale por el borde y se recorta */
-    .pp{
-      position:relative;z-index:0;overflow:hidden;
-      width:min(1180px,calc(100% - 40px));margin:0 auto;
-      background:var(--panel);border-radius:var(--r);box-shadow:var(--sombra);
-      display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:44px;
-      padding:76px 0 0 56px;
-    }
-    .pp__txt{padding-bottom:76px;align-self:center}
-    .pp__txt h1{max-width:460px}
-    .pp__vis{position:relative;margin-right:-130px;align-self:start;padding-bottom:236px}
-    .pp__vis figure{max-height:400px;overflow:hidden;border-top-left-radius:var(--r)}
-    .pp__desk{display:block;width:100%;height:auto}
-    .pp__cel{
-      position:absolute;left:38%;top:262px;width:172px;height:auto;display:block;
-      border-radius:18px;box-shadow:0 18px 44px rgba(20,26,34,.28);
-    }
-    @media (max-width:860px){
-      .pp{grid-template-columns:minmax(0,1fr);gap:30px;padding:48px 20px 0}
-      .pp__vis{min-width:0}
-      .pp__txt{padding-bottom:0}
-      .pp__vis{margin-right:-20px;padding-bottom:0}
-      .pp__vis figure{max-height:300px}
-      .pp__cel{left:auto;top:auto;right:30px;bottom:12px;width:84px}
-    }
-
-    @media (max-width:600px){
-      .pp{padding:48px 20px 40px}
-      .pp__vis{margin:0 -20px;display:flex;flex-direction:column;align-items:center}
-      .pp__vis figure{width:100%;height:190px;max-height:none;border-radius:0}
-      .pp__desk{width:1200px;max-width:none;margin-left:-350px;margin-top:-88px}
-      .pp__cel{position:static;width:250px;margin-top:-4px;border-radius:22px;box-shadow:0 18px 44px rgba(20,26,34,.3)}
-    }
-
-    /* 2 · Orden, responsables y visibilidad: sobre el lienzo, columnas invertidas */
-    .s-orden{
-      width:min(1180px,calc(100% - 40px));margin:0 auto;padding:128px 0 92px;
-      display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;align-items:center;
-    }
-    .s-orden__fig{grid-column:1;grid-row:1}
-    .s-orden__txt{grid-column:2;grid-row:1}
-    .s-orden__fig .fig-t{font-size:clamp(17px,2.2vw,20px);line-height:1.25;margin-bottom:16px;max-width:560px}
-    .s-orden__fig img{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:var(--sombra)}
-    .ideas{margin-top:30px;display:flex;flex-direction:column;gap:24px;list-style:none}
-    .ideas li{display:flex;gap:15px;align-items:flex-start}
-    .ideas .chip{width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex:none}
-    .ideas h3{font-size:17px;margin-bottom:5px}
-    .ideas p{font-size:14.5px;color:var(--tinta-2);line-height:1.6}
-    @media (max-width:860px){
-      .s-orden{grid-template-columns:1fr;gap:36px;padding:84px 0 64px}
-      .s-orden__fig,.s-orden__txt{grid-column:auto;grid-row:auto}
-    }
-    @media (max-width:600px){
-      .s-orden__fig .fig-t,.s-orden__fig .pie{margin-left:0;margin-right:0}
-      .s-orden__fig picture{display:block;margin:0 -20px}
-      .s-orden__fig img{border-radius:0;box-shadow:none}
-    }
-
-    /* 3 · Campañas: la única banda a todo el ancho */
-    .banda{
-      position:relative;z-index:0;padding:132px 0 124px;color:var(--panel);
-      background:linear-gradient(165deg,var(--azul),var(--tinta));
-    }
-    .banda__in{width:min(1080px,calc(100% - 40px));margin:0 auto;position:relative}
-    .banda h2{max-width:640px}
-    .banda .lead{color:var(--sobre-azul)}
-    .camp{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-    .camp__puntos{display:flex;flex-direction:column;gap:28px}
-    .punto{display:flex;gap:16px;align-items:flex-start}
-    .punto .chip{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-    .punto h3{font-size:17px;margin-bottom:5px}
-    .punto p{font-size:14.5px;color:var(--sobre-azul);line-height:1.6}
-    .tel{border-radius:var(--r);padding:26px 22px;background:var(--panel);color:var(--tinta);box-shadow:0 24px 60px rgba(8,20,36,.4)}
-    .tel .msg{
-      max-width:88%;padding:11px 14px;font-size:14px;line-height:1.55;
-      border-radius:12px 12px 3px 12px;margin-left:auto;background:#DCE7F3;color:var(--tinta);
-    }
-    .tel .msg time{display:block;text-align:right;margin-top:6px;font-size:11px;color:var(--tinta-2)}
-    .tel .quick{display:flex;gap:8px;margin:12px 0 18px;justify-content:flex-end;flex-wrap:wrap}
-    .tel .quick span{padding:8px 15px;border-radius:999px;font-size:13px;color:var(--azul);background:rgba(27,75,122,.1)}
-    .tel .msg--in{border-radius:12px 12px 12px 3px;margin-left:0;margin-right:auto;background:#ECEEEA}
-    .tel .msg--in time{text-align:left}
-    .tel .baja{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:var(--tinta-2)}
-    .tel .baja svg{width:20px;height:20px;flex:none}
-    .tel .kpis{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-    .tel .kpis span{padding:7px 13px;border-radius:999px;font-size:12px;letter-spacing:.03em}
-    .k-env{background:var(--lienzo);color:var(--tinta)}
-    .k-ent{background:rgba(27,75,122,.13);color:var(--azul)}
-    .k-baj{background:var(--tinta);color:var(--panel)}
-    .aviso-ley{
-      margin-top:52px;max-width:720px;display:flex;gap:16px;align-items:flex-start;
-      padding:22px 26px;border-radius:var(--r);background:rgba(255,255,255,.12);box-shadow:inset 4px 0 0 var(--panel);
-    }
-    .aviso-ley svg{width:46px;height:46px;flex:none;margin-top:-4px}
-    .aviso-ley p{font-size:15px;line-height:1.6;color:var(--panel)}
-    @media (max-width:860px){
-      .banda{padding:88px 0 84px}
-      .camp{grid-template-columns:1fr;gap:40px}
-    }
-
-    /* 4 · Modo oscuro: una figura angosta, alineada a la izquierda */
-    .s-oscuro{width:min(1180px,calc(100% - 40px));margin:0 auto;padding:116px 0 36px}
-    .s-oscuro figure{max-width:1080px;margin:0 auto;text-align:center}
-    .s-oscuro .pie{margin-left:auto;margin-right:auto}
-    .s-oscuro img{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:var(--sombra)}
-    @media (max-width:860px){.s-oscuro{padding:72px 0 20px}}
-    @media (max-width:600px){
-      .s-oscuro__vista{height:270px;overflow:hidden;margin-right:-20px;border-radius:var(--r) 0 0 var(--r);box-shadow:var(--sombra)}
-      .s-oscuro img{width:1300px;max-width:none;margin:-14px 0 0 -62px;border-radius:0;box-shadow:none}
-      .motif--heart{display:none}
-    }
-
-    /* 5 · Tech Provider: solo texto, angosta */
-    .s-tp{width:min(720px,calc(100% - 40px));margin:0 auto;padding:92px 0 100px;position:relative}
-    .tp-hechos{margin-top:40px}
-    .tp-hechos>div{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:22px 0;box-shadow:inset 0 1px 0 rgba(18,49,79,.14)}
-    .tp-hechos dt{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em}
-    .tp-hechos dd{font-size:14.5px;color:var(--tinta-2);line-height:1.65}
-    .tp-canales{margin-top:30px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .tp-canales .pill{
-      display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;
-      font-size:13px;color:var(--tinta);background:var(--panel);box-shadow:0 2px 4px rgba(20,26,34,.06);
-    }
-    .tp-canales .pill svg{width:16px;height:16px;color:var(--azul)}
-    .tp-canales>p{font-size:13.5px;color:var(--tinta-2);line-height:1.55;flex-basis:100%;margin-top:6px}
-    @media (max-width:760px){
-      .s-tp{padding:68px 0 72px}
-      .tp-hechos>div{grid-template-columns:1fr;gap:6px}
-    }
-
-    /* 6 · Precios: el único lugar con tarjetas */
-    .s-precios{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:148px 0 128px;position:relative}
-    .s-precios h2{font-size:clamp(34px,5.6vw,60px);max-width:780px}
-    .p-cards{margin-top:52px;display:grid;grid-template-columns:1.12fr .88fr;gap:22px;align-items:start}
-    .p-card{padding:38px 34px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra)}
-    .p-card--dest{background:linear-gradient(165deg,var(--azul),var(--tinta));color:var(--panel)}
-    .p-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .p-head h3{font-size:21px}
-    .p-tag{padding:6px 13px;border-radius:999px;font-size:11px;letter-spacing:.14em;white-space:nowrap;background:rgba(27,75,122,.1);color:var(--azul)}
-    .p-card--dest .p-tag{background:rgba(255,255,255,.16);color:var(--panel)}
-    .p-precio{margin-top:22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-    .p-precio strong{font-family:var(--display);font-size:clamp(48px,7vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1}
-    .p-precio span{font-size:15px;color:var(--tinta-2)}
-    .p-card--dest .p-precio span{color:var(--sobre-azul)}
-    .p-lista{margin-top:26px;display:flex;flex-direction:column;gap:12px;list-style:none}
-    .p-lista li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;color:var(--tinta-2);line-height:1.55}
-    .p-lista svg{width:20px;height:20px;flex:none;margin-top:1px}
-    .p-card--dest .p-lista li{color:var(--sobre-azul)}
-    .p-card--dest .p-lista svg{--c:#F2C14E}
-    .p-mas{margin-top:26px;padding:15px 18px;border-radius:10px;font-size:13.5px;line-height:1.6;color:var(--tinta-2);background:#ECEEEA}
-    .p-mas b{color:var(--tinta);font-weight:600}
-    .p-card--dest .p-mas{background:rgba(255,255,255,.1);color:var(--sobre-azul)}
-    .p-card--dest .p-mas b{color:var(--panel)}
-    .p-card .btn-p{margin-top:28px;text-align:center;display:block}
-    .p-card .btn-p--inv{background:var(--panel);color:var(--tinta);box-shadow:0 8px 24px rgba(8,20,36,.3)}
-    .p-card .btn-p--inv:hover{background:#fff}
-    .p-prueba{margin-top:14px;text-align:center;font-size:13px;color:var(--sobre-azul)}
-    .product a.enlace{color:var(--azul);text-decoration:underline;text-decoration-color:rgba(27,75,122,.45);text-underline-offset:3px}
-    .arranque{margin-top:22px;border-radius:var(--r);padding:38px 34px;background:rgba(18,49,79,.06)}
-    .arranque__intro h3{font-size:19px}
-    .arranque__intro p{margin-top:8px;font-size:14.5px;color:var(--tinta-2);line-height:1.6;max-width:560px}
-    .arranque b,.via b{color:var(--tinta);font-weight:600}
-    .arranque__vias{margin-top:30px;display:grid;grid-template-columns:1.15fr .85fr}
-    .via{padding-right:34px}
-    .via--libre{box-shadow:inset 1px 0 0 rgba(18,49,79,.16);padding-left:34px;padding-right:0}
-    .via__tag{display:inline-block;padding:6px 13px;border-radius:999px;font-size:11px;letter-spacing:.14em;white-space:nowrap}
-    .via__tag--nos{background:var(--azul);color:var(--panel)}
-    .via__tag--tu{background:rgba(18,49,79,.1);color:var(--tinta)}
-    .via__precio{margin-top:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-    .via__precio strong{font-family:var(--display);font-size:clamp(34px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1}
-    .via__precio span{font-size:14px;color:var(--tinta-2)}
-    .via .p-lista{margin-top:18px;gap:10px}
-    .via__nota{margin-top:18px;font-size:13.5px;color:var(--tinta-2);line-height:1.6}
-    .via--libre>p{margin-top:16px;font-size:14.5px;color:var(--tinta-2);line-height:1.65}
-    .arranque__tp{margin-top:28px;padding-top:22px;box-shadow:inset 0 1px 0 rgba(18,49,79,.12);font-size:13.5px;color:var(--tinta-2);line-height:1.6}
-    .meta-nota{margin-top:44px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;max-width:760px}
-    .meta-nota>svg{width:46px;height:46px;margin-top:-6px}
-    .meta-nota h3{font-size:17px;margin-bottom:10px}
-    .meta-nota p{font-size:14px;color:var(--tinta-2);line-height:1.65}
-    .meta-nota p+p{margin-top:8px}
-    .meta-nota b{color:var(--tinta);font-weight:600}
-    @media (max-width:860px){
-      .s-precios{padding:92px 0 84px}
-      .p-cards{grid-template-columns:1fr}
-      .p-card{padding:30px 24px}
-      .arranque{padding:28px 22px}
-      .arranque__vias{grid-template-columns:1fr}
-      .via{padding-right:0}
-      .via--libre{box-shadow:inset 0 1px 0 rgba(18,49,79,.16);padding-left:0;margin-top:26px;padding-top:26px}
-      .meta-nota{grid-template-columns:1fr;gap:10px}
-    }
-
-    /* 7 · Llamado final: angosto, con más aire */
-    .cta-fin{width:min(640px,calc(100% - 40px));margin:0 auto;padding:196px 0 176px;text-align:center;position:relative}
-    .cta-fin .lead{margin-left:auto;margin-right:auto}
-    .cta-fin .btns{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-    .btn-p{
-      display:inline-block;padding:15px 34px;border-radius:999px;background:var(--azul);
-      color:var(--panel);text-decoration:none;font-weight:600;letter-spacing:.03em;font-size:15px;
-      box-shadow:0 8px 24px rgba(27,75,122,.28);transition:transform .25s, background .25s;
-    }
-    .btn-p:hover{transform:translateY(-2px);background:var(--tinta)}
-    .btn-g{
-      display:inline-block;padding:15px 34px;border-radius:999px;color:var(--azul);text-decoration:none;
-      font-weight:600;letter-spacing:.03em;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--azul);
-      transition:background .25s;
-    }
-    .btn-g:hover{background:rgba(27,75,122,.08)}
-    @media (max-width:760px){.cta-fin{padding:120px 0 110px}}
-
-    /* 8 · Pie: la taza en su color de marca parte la línea */
-    footer{padding:0 20px 46px}
-    .f-divide{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:22px}
-    .f-divide::before,.f-divide::after{content:"";flex:1;height:1px;background:rgba(18,49,79,.16)}
-    .f-cup{width:44px;height:44px;flex:none;overflow:visible}
-    .f-vapor{transform-origin:bottom center;transform-box:fill-box;animation:vapor 2.8s ease-in-out infinite}
-    .f-vapor--1{opacity:.7}
-    .f-vapor--2{opacity:.5;animation-delay:1.4s;animation-duration:3.2s}
-    @keyframes vapor{
-      0%{transform:translateY(1.6px) scaleY(.85);opacity:0}
-      35%{opacity:.75}
-      100%{transform:translateY(-2.6px) scaleY(1.08);opacity:0}
-    }
-    @media (prefers-reduced-motion: reduce){
-      .f-vapor{animation:none;opacity:.6}
-      .btn-p:hover,#t4 .cta:hover{transform:none}
-    }
-    .f-grid{max-width:1080px;margin:46px auto 0;display:grid;gap:36px;grid-template-columns:1.4fr 1fr 1fr;align-items:start}
-    .f-brand .fw{letter-spacing:.18em;font-weight:700;font-size:15px;font-family:var(--display)}
-    .f-brand p{margin-top:10px;font-size:13.5px;color:var(--tinta-2);line-height:1.6;max-width:260px}
-    .f-col h5{font-size:11px;letter-spacing:.2em;color:var(--tinta-2);font-weight:600;margin-bottom:14px}
-    .f-col a{display:block;color:var(--tinta);text-decoration:none;font-size:13.5px;padding:5px 0;transition:color .2s}
-    .f-col a:hover{color:var(--azul);text-decoration:underline}
-    .f-legal{
-      max-width:1080px;margin:44px auto 0;padding-top:20px;box-shadow:inset 0 1px 0 rgba(18,49,79,.12);
-      display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-      font-size:12px;color:var(--tinta-2);letter-spacing:.03em;
-    }
-    .f-legal .firma{font-family:var(--display);font-size:12.5px;letter-spacing:.015em}
-    @media (max-width:760px){
-      .f-grid{grid-template-columns:1fr;gap:30px}
-      .f-legal{justify-content:center;text-align:center}
-    }
-  </style>
+  <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fuentes/hanken.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/src/estilos/base.css" />
+  <link rel="stylesheet" href="/src/estilos/eficore.css" />
 </head>
 <body>
-  <div id="stage">
-    <canvas id="seq"></canvas>
-    <div class="vignette"></div>
-  </div>
+  <!-- parcial: iconos -->
+  <!-- parcial: cabecera-dia -->
 
-  <div class="brand">EFICORE <small>· un producto de Alijerik</small></div>
-
-  <div class="stage-text" id="t1">
-    <h2>Tu WhatsApp hoy:<br>un remolino.</h2>
-    <p>Mensajes que llegan a cinco celulares y nadie sabe quién responde.</p>
-  </div>
-  <div class="stage-text" id="t2">
-    <h2>Eficore le da forma.</h2>
-    <p>Cada conversación llega a una sola bandeja y tiene un responsable.</p>
-  </div>
-  <div class="stage-text" id="t3">
-    <h2>Y todo queda a la vista.</h2>
-    <p>Supervisión en tiempo real, sin perseguir a nadie.</p>
-  </div>
-  <div class="stage-text" id="t4">
-    <div class="wordmark">EFICORE</div>
-    <div class="sub">LA PLATAFORMA DE WHATSAPP PARA EQUIPOS</div>
-    <!-- Baja al producto. NO al login: quien llega aquí no es cliente todavía,
-         y el botón promete "conocer". Mandarlo a una pantalla de acceso lo pierde. -->
-    <a class="cta" href="#producto">Conocer la plataforma</a>
-    <a class="cta--precios" href="#precios">Ver precios</a>
-  </div>
-
-  <div id="hint">DESLIZA</div>
-  <div id="loader"><div class="lw">EFICORE</div><div class="bar"><i id="lbar"></i></div></div>
-
-  <div id="track"></div>
-
-  <main class="product">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="f-mancha" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="f-pulso" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter><symbol id="a-bandeja" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M51.4 26.9 Q52.6 32.4 50.0 42.2 Q47.4 51.9 42.2 55.6 Q36.9 59.2 25.8 56.4 Q14.6 53.6 9.7 47.3 Q4.8 40.9 7.4 32.6 Q10.0 24.2 12.6 19.0 Q15.2 13.8 25.5 14.5 Q35.8 15.3 43.1 18.4 Q50.3 21.4 51.4 26.9 Z" fill="var(--c)" opacity=".92"/><path d="M50.4 28.9 Q54.0 37.4 52.2 40.1 Q50.4 42.7 40.8 48.1 Q31.2 53.6 25.6 51.6 Q20.0 49.6 14.6 42.9 Q9.2 36.1 10.9 31.9 Q12.6 27.7 18.8 21.5 Q25.0 15.2 28.5 14.7 Q32.0 14.2 39.4 17.3 Q46.8 20.4 50.4 28.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 L17 17 Q18 13 22 13 L42 13 Q46 13 47 17 L54 39" stroke-width="3.3"/><path d="M10 40 L17 17 Q18 13 22 13 L42 13 Q46 13 47 17 L54 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M9 39 L25 39 Q27 39 28 42 Q30 47 33 47 Q36 47 38 42 Q39 39 41 39 L55 39" stroke-width="3.3"/><path d="M9 39 L25 39 Q27 39 28 42 Q30 47 33 47 Q36 47 38 42 Q39 39 41 39 L55 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M10 41 L10 51 Q10 55 14 55 L50 55 Q54 55 54 51 L54 43" stroke-width="3.3"/><path d="M10 41 L10 51 Q10 55 14 55 L50 55 Q54 55 54 51 L54 43" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-persona" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.2 27.3 Q61.6 36.2 58.0 39.7 Q54.3 43.2 45.8 49.9 Q37.4 56.6 30.3 54.3 Q23.3 52.0 17.9 44.1 Q12.5 36.1 11.7 31.6 Q10.9 27.0 16.3 18.1 Q21.6 9.1 29.7 10.8 Q37.8 12.6 44.3 15.5 Q50.8 18.4 56.2 27.3 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 27.1 Q52.6 31.7 50.9 38.1 Q49.3 44.5 41.8 47.9 Q34.3 51.3 26.2 49.5 Q18.2 47.6 14.4 42.0 Q10.6 36.4 11.7 30.7 Q12.7 25.0 16.9 20.0 Q21.1 15.1 30.5 15.2 Q39.9 15.2 44.1 18.9 Q48.4 22.6 50.5 27.1 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 12 C25 12 21 17 21 23 C21 29 26 34 32 34 C38 34 43 29 43 23 C43 18 39 12.5 33 12" stroke-width="3.3"/><path d="M32 12 C25 12 21 17 21 23 C21 29 26 34 32 34 C38 34 43 29 43 23 C43 18 39 12.5 33 12" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M12 54 C12 43 20 38 32 38 C44 38 52 43 52 54" stroke-width="3.3"/><path d="M12 54 C12 43 20 38 32 38 C44 38 52 43 52 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-ojo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M53.4 21.2 Q56.4 30.5 53.7 41.3 Q50.9 52.1 46.6 54.3 Q42.3 56.6 33.6 55.3 Q24.9 54.1 19.2 48.3 Q13.6 42.5 13.6 31.5 Q13.5 20.4 18.0 17.0 Q22.6 13.7 29.4 11.1 Q36.3 8.5 43.4 10.2 Q50.4 11.9 53.4 21.2 Z" fill="var(--c)" opacity=".92"/><path d="M51.9 30.6 Q54.5 37.1 50.5 43.5 Q46.5 49.9 39.7 50.8 Q32.9 51.7 29.7 51.2 Q26.6 50.8 21.5 46.5 Q16.3 42.2 15.2 34.0 Q14.0 25.7 18.9 20.3 Q23.8 14.9 30.5 15.0 Q37.2 15.2 43.2 19.6 Q49.2 24.0 51.9 30.6 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32 C16 18 26 14 33 14 C42 14 52 20 58 32" stroke-width="3.3"/><path d="M6 32 C16 18 26 14 33 14 C42 14 52 20 58 32" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M7 33 C16 46 25 50 32 50 C41 50 51 45 57 33" stroke-width="3.3"/><path d="M7 33 C16 46 25 50 32 50 C41 50 51 45 57 33" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 24 C27 24 24 28 24 32 C24 37 28 41 33 41 C38 41 41 37 41 32 C41 27 37 24.5 33 24" stroke-width="3.3"/><path d="M32 24 C27 24 24 28 24 32 C24 37 28 41 33 41 C38 41 41 37 41 32 C41 27 37 24.5 33 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-campana" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M51.9 22.2 Q56.0 30.1 56.5 38.1 Q57.0 46.1 45.7 53.6 Q34.5 61.1 29.0 60.6 Q23.6 60.0 15.0 53.8 Q6.3 47.7 6.6 36.5 Q7.0 25.3 12.4 21.4 Q17.9 17.4 25.1 14.0 Q32.2 10.6 40.1 12.4 Q47.9 14.2 51.9 22.2 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 26.4 Q54.0 35.1 50.1 39.7 Q46.3 44.3 43.3 48.8 Q40.3 53.3 32.5 52.9 Q24.7 52.5 19.1 44.1 Q13.6 35.7 13.0 28.8 Q12.4 22.0 19.0 17.0 Q25.6 11.9 31.9 13.2 Q38.2 14.5 42.6 16.1 Q47.0 17.7 50.5 26.4 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 9 C27 9 24 12 24 15 C17 18 15 25 15 33 L15 40 L9 47 L55 47 L49 40 L49 33 C49 25 46 18 40 15 C40 12 37 9 33 9" stroke-width="3.3"/><path d="M32 9 C27 9 24 12 24 15 C17 18 15 25 15 33 L15 40 L9 47 L55 47 L49 40 L49 33 C49 25 46 18 40 15 C40 12 37 9 33 9" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M25 52 C27 57 37 57 39 52" stroke-width="3.3"/><path d="M25 52 C27 57 37 57 39 52" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-megafono" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M55.5 26.1 Q57.6 29.6 53.5 40.4 Q49.5 51.2 44.7 53.7 Q39.9 56.3 29.6 53.3 Q19.4 50.4 14.6 44.2 Q9.8 38.0 10.2 33.1 Q10.5 28.2 18.0 17.3 Q25.5 6.4 32.9 6.7 Q40.2 7.1 46.8 14.8 Q53.5 22.6 55.5 26.1 Z" fill="var(--c)" opacity=".92"/><path d="M49.4 28.9 Q51.1 34.3 49.7 40.1 Q48.3 45.8 40.6 50.3 Q32.9 54.8 27.7 51.9 Q22.4 48.9 18.2 44.3 Q14.0 39.7 13.4 32.2 Q12.8 24.7 17.4 20.2 Q22.0 15.6 30.1 15.2 Q38.1 14.8 42.9 19.2 Q47.6 23.5 49.4 28.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26 L10 40 L21 40 L45 52 L45 14 L21 26 L10 26" stroke-width="3.3"/><path d="M10 26 L10 40 L21 40 L45 52 L45 14 L21 26 L10 26" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M22 41 L26 55 L33 55 L30 44" stroke-width="3.3"/><path d="M22 41 L26 55 L33 55 L30 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M50 23 C55 28 55 36 50 41" stroke-width="3.3"/><path d="M50 23 C55 28 55 36 50 41" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M54 17 C62 26 62 38 54 47" stroke-width="3.3"/><path d="M54 17 C62 26 62 38 54 47" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-barras" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.2 24.0 Q57.7 29.4 53.9 37.3 Q50.2 45.2 41.8 50.6 Q33.5 56.0 28.2 56.8 Q22.9 57.5 13.1 47.8 Q3.4 38.1 6.0 29.1 Q8.7 20.1 16.9 17.1 Q25.0 14.1 32.0 12.1 Q39.0 10.0 46.8 14.3 Q54.7 18.5 56.2 24.0 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 24.9 Q50.7 28.9 49.7 35.1 Q48.8 41.4 43.9 45.3 Q38.9 49.2 29.1 50.2 Q19.3 51.3 17.3 46.5 Q15.2 41.7 12.9 35.3 Q10.6 28.9 15.0 23.2 Q19.4 17.5 29.9 16.4 Q40.4 15.3 45.4 18.1 Q50.3 20.9 50.5 24.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54 L10 37 L22 36 L22 54" stroke-width="3.3"/><path d="M10 54 L10 37 L22 36 L22 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M27 54 L27 22 L39 23 L39 54" stroke-width="3.3"/><path d="M27 54 L27 22 L39 23 L39 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M44 54 L44 11 L55 11 L56 54" stroke-width="3.3"/><path d="M44 54 L44 11 L55 11 L56 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M5 57 L59 57" stroke-width="3.3"/><path d="M5 57 L59 57" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-escudo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M52.5 25.9 Q53.9 28.0 52.2 40.5 Q50.5 53.0 45.9 55.4 Q41.3 57.8 30.9 54.1 Q20.5 50.5 14.7 47.3 Q8.9 44.2 9.6 36.6 Q10.3 28.9 13.2 20.9 Q16.0 12.9 26.3 11.3 Q36.6 9.8 43.8 16.8 Q51.0 23.8 52.5 25.9 Z" fill="var(--c)" opacity=".92"/><path d="M49.4 25.8 Q52.0 32.2 50.4 36.4 Q48.7 40.6 42.4 45.5 Q36.1 50.4 29.6 51.7 Q23.2 53.1 16.7 45.2 Q10.2 37.4 10.3 31.8 Q10.3 26.3 17.9 19.5 Q25.5 12.7 31.5 13.2 Q37.4 13.6 42.0 16.5 Q46.7 19.5 49.4 25.8 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 9 C38 13 45 15 52 15 C52 33 47 47 32 56 C17 47 12 33 12 15 C19 15 26 13 31 9" stroke-width="3.3"/><path d="M32 9 C38 13 45 15 52 15 C52 33 47 47 32 56 C17 47 12 33 12 15 C19 15 26 13 31 9" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M23 32 L30 39 L42 25" stroke-width="3.3"/><path d="M23 32 L30 39 L42 25" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-billetera" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.5 26.3 Q58.7 33.8 54.6 42.0 Q50.5 50.2 42.1 54.8 Q33.7 59.3 23.6 56.6 Q13.5 53.8 11.2 47.7 Q8.9 41.7 8.4 29.9 Q7.9 18.2 13.9 17.2 Q19.9 16.1 27.3 11.4 Q34.7 6.7 44.5 12.8 Q54.3 18.8 56.5 26.3 Z" fill="var(--c)" opacity=".92"/><path d="M51.4 29.9 Q53.9 37.8 51.3 40.2 Q48.8 42.7 40.6 46.8 Q32.5 50.9 24.7 49.8 Q17.0 48.8 13.9 43.8 Q10.8 38.8 11.7 32.4 Q12.7 26.0 18.8 20.1 Q24.9 14.1 32.0 14.8 Q39.0 15.6 44.0 18.8 Q49.0 22.0 51.4 29.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M9 24 Q9 18 15 18 L49 18 Q55 18 55 24 L55 47 Q55 53 49 53 L15 53 Q9 53 9 47 L9 24" stroke-width="3.3"/><path d="M9 24 Q9 18 15 18 L49 18 Q55 18 55 24 L55 47 Q55 53 49 53 L15 53 Q9 53 9 47 L9 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M15 18 L40 10 Q43 9 44 12 L45 18" stroke-width="3.3"/><path d="M15 18 L40 10 Q43 9 44 12 L45 18" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M55 31 L44 31 Q39 31 39 36 Q39 41 44 41 L55 41" stroke-width="3.3"/><path d="M55 31 L44 31 Q39 31 39 36 Q39 41 44 41 L55 41" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-audifonos" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M50.4 24.1 Q54.4 32.7 51.6 42.4 Q48.8 52.0 43.5 53.9 Q38.3 55.8 27.8 51.6 Q17.2 47.4 11.6 45.3 Q6.0 43.2 7.8 36.5 Q9.6 29.7 14.9 22.4 Q20.1 15.0 29.6 10.6 Q39.1 6.2 42.7 10.9 Q46.4 15.6 50.4 24.1 Z" fill="var(--c)" opacity=".92"/><path d="M51.9 29.4 Q53.5 37.6 50.9 39.9 Q48.4 42.1 41.2 46.2 Q34.1 50.3 26.3 49.5 Q18.5 48.7 15.9 42.8 Q13.4 37.0 12.0 32.3 Q10.7 27.6 18.2 20.7 Q25.8 13.9 31.3 13.2 Q36.9 12.4 43.6 16.9 Q50.3 21.3 51.9 29.4 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M12 38 L12 32 C12 20 20 11 32 11 C44 11 52 20 52 32 L52 38" stroke-width="3.3"/><path d="M12 38 L12 32 C12 20 20 11 32 11 C44 11 52 20 52 32 L52 38" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M12 36 Q12 33 15 33 L21 33 L21 51 L15 51 Q12 51 12 48 Z" stroke-width="3.3"/><path d="M12 36 Q12 33 15 33 L21 33 L21 51 L15 51 Q12 51 12 48 Z" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M52 36 Q52 33 49 33 L43 33 L43 51 L49 51 Q52 51 52 48 Z" stroke-width="3.3"/><path d="M52 36 Q52 33 49 33 L43 33 L43 51 L49 51 Q52 51 52 48 Z" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-globo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M54.3 23.3 Q57.6 25.9 55.9 35.1 Q54.1 44.2 46.6 48.0 Q39.1 51.9 28.6 51.8 Q18.0 51.8 14.0 43.7 Q9.9 35.5 12.0 28.2 Q14.1 20.8 18.2 15.8 Q22.3 10.7 31.5 9.3 Q40.7 8.0 45.9 14.4 Q51.1 20.7 54.3 23.3 Z" fill="var(--c)" opacity=".92"/><path d="M48.4 27.7 Q52.5 37.1 49.0 42.4 Q45.5 47.7 38.6 50.9 Q31.8 54.1 25.0 52.3 Q18.3 50.4 15.6 43.3 Q12.8 36.1 13.8 30.5 Q14.7 25.0 15.8 20.7 Q16.8 16.4 28.1 16.6 Q39.3 16.8 41.7 17.5 Q44.2 18.3 48.4 27.7 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M10 32 L55 32" stroke-width="3.3"/><path d="M10 32 L55 32" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 8 C23 18 23 46 32 56 C41 46 41 18 32 8" stroke-width="3.3"/><path d="M32 8 C23 18 23 46 32 56 C41 46 41 18 32 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M13 20 Q32 25 52 20" stroke-width="3.3"/><path d="M13 20 Q32 25 52 20" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M13 44 Q32 39 52 44" stroke-width="3.3"/><path d="M13 44 Q32 39 52 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-alerta" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M55.5 30.4 Q56.4 39.4 54.1 42.1 Q51.9 44.9 45.2 51.4 Q38.6 58.0 32.2 56.7 Q25.8 55.3 19.1 48.7 Q12.4 42.0 12.5 37.0 Q12.6 31.9 14.5 24.1 Q16.5 16.2 27.3 12.6 Q38.1 9.0 46.4 15.2 Q54.7 21.5 55.5 30.4 Z" fill="var(--c)" opacity=".92"/><path d="M49.5 28.2 Q52.3 34.9 50.7 41.5 Q49.0 48.0 41.0 51.5 Q32.9 54.9 26.1 52.1 Q19.3 49.4 16.2 43.0 Q13.0 36.6 11.5 33.4 Q10.1 30.3 16.5 22.9 Q23.0 15.5 29.5 14.8 Q36.0 14.2 41.3 17.8 Q46.6 21.4 49.5 28.2 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10 L57 53 L7 53 L31 10" stroke-width="3.3"/><path d="M32 10 L57 53 L7 53 L31 10" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 25 L32 39" stroke-width="3.3"/><path d="M32 25 L32 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 45 L32 46" stroke-width="3.3"/><path d="M32 45 L32 46" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-info" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M52.3 25.9 Q54.0 29.7 53.3 36.9 Q52.6 44.1 45.2 47.1 Q37.8 50.1 30.3 53.3 Q22.8 56.4 16.0 45.5 Q9.2 34.6 9.3 27.8 Q9.4 21.0 12.2 15.0 Q15.0 9.0 26.0 10.7 Q37.0 12.5 43.8 17.3 Q50.6 22.0 52.3 25.9 Z" fill="var(--c)" opacity=".92"/><path d="M51.0 26.8 Q52.6 34.4 50.9 37.8 Q49.3 41.2 41.2 47.5 Q33.0 53.9 28.1 53.3 Q23.2 52.8 17.7 44.7 Q12.3 36.6 12.7 31.8 Q13.1 26.9 15.6 21.4 Q18.2 15.8 28.9 14.8 Q39.7 13.7 44.6 16.5 Q49.5 19.2 51.0 26.8 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 28 L32 44" stroke-width="3.3"/><path d="M32 28 L32 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 19 L32 20" stroke-width="3.3"/><path d="M32 19 L32 20" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-ok" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M54.5 28.5 Q61.8 37.8 55.7 43.8 Q49.6 49.9 42.2 53.1 Q34.9 56.4 26.9 53.3 Q18.8 50.2 13.1 44.4 Q7.4 38.6 9.5 30.8 Q11.7 23.0 17.4 16.5 Q23.1 10.1 27.6 11.4 Q32.0 12.8 39.6 16.0 Q47.3 19.3 54.5 28.5 Z" fill="var(--c)" opacity=".92"/><path d="M52.5 27.5 Q54.6 33.8 51.5 40.8 Q48.5 47.8 40.2 51.0 Q31.8 54.2 28.0 52.9 Q24.1 51.6 18.5 45.8 Q13.0 39.9 12.1 32.7 Q11.2 25.5 16.6 20.9 Q21.9 16.3 28.7 15.5 Q35.4 14.8 43.0 18.0 Q50.5 21.2 52.5 27.5 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M21 33 L29 41 L44 24" stroke-width="3.3"/><path d="M21 33 L29 41 L44 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-visto" viewBox="0 0 64 64"><g filter="url(#f-pulso)" fill="none" stroke="var(--c)" stroke-linecap="round" stroke-linejoin="round"><path d="M11 34 L25 48 L53 14" stroke-width="7"/><path d="M11 34 L25 48 L53 14" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/></g></symbol><symbol id="a-flecha" viewBox="0 0 64 64"><g filter="url(#f-pulso)" fill="none" stroke="var(--c)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 32 L50 32" stroke-width="7"/><path d="M10 32 L50 32" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/><path d="M36 18 L52 32 L36 46" stroke-width="7"/><path d="M36 18 L52 32 L36 46" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/></g></symbol></defs></svg>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-      <symbol id="i-wa" viewBox="0 0 256 256"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Z"/></symbol>
-      <symbol id="i-msg" viewBox="0 0 256 256"><path d="M181.66,106.34a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32,0L112,123.31,85.66,149.66a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0L144,132.69l26.34-26.35A8,8,0,0,1,181.66,106.34ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z"/></symbol>
-      <symbol id="i-ig" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12,12A12,12,0,0,1,192,76Z"/></symbol>
-    </defs></svg>
-
-    <!-- 1 · Producto: el panel sube 70px sobre el borde inferior del inicio -->
-    <section class="pp" id="producto">
-      <!-- Humito de la marca: vetas de vapor subiendo -->
-      <svg class="motif motif--swirl" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width="1.3" stroke-linecap="round">
-        <path d="M210 560 C 186 480, 238 430, 214 350 C 192 280, 240 220, 222 150 C 212 110, 226 80, 220 48"/>
-        <path d="M310 585 C 340 500, 282 440, 316 355 C 344 285, 296 225, 322 150 C 334 112, 320 78, 328 30"/>
-        <path d="M415 555 C 396 490, 442 435, 420 365 C 402 305, 446 250, 428 185 C 419 152, 432 118, 425 88"/>
-      </svg>
-      <div class="pp__txt">
+  <main>
+    <section class="frente">
+      <div class="frente__texto ancho">
         <h1>Una bandeja que tu equipo de verdad puede compartir.</h1>
-        <p class="lead">Los mensajes de tus clientes dejan de vivir en el celular de alguien.
-        Entran a Eficore, se asignan, y cualquiera del equipo puede ver el hilo completo.</p>
-        <p class="pie">Captura real de la plataforma. Datos de demostración.</p>
+        <p class="bajada">La plataforma de WhatsApp para equipos. Los mensajes de tus clientes dejan de vivir en el celular de alguien: entran a Eficore, se asignan, y cualquiera del equipo puede ver el hilo completo.</p>
+        <div class="btns">
+          <a class="btn" href="#producto">Conocer la plataforma</a>
+          <a class="btn btn--suave" href="#precios">Ver precios</a>
+        </div>
       </div>
-      <div class="pp__vis">
-        <figure>
-          <img class="pp__desk" src="/eficore-bandeja-escritorio.jpg" width="1440" height="900" loading="lazy" decoding="async"
-               alt="Eficore en escritorio: lista de conversaciones a la izquierda, el hilo de una clienta con una nota interna al centro y la ficha del cliente a la derecha.">
+
+      <div class="demo" role="group" aria-label="Demostración de la bandeja">
+        <div class="demo__lista">
+          <p class="demo__titulo">Conversaciones</p>
+          <fieldset class="pestanas">
+            <legend class="solo-lector">Ver</legend>
+            <label><input type="radio" name="ver" value="todas" checked />Todas <span data-cuenta="todas">5</span></label>
+            <label><input type="radio" name="ver" value="mia" />Mías <span data-cuenta="mia">3</span></label>
+            <label><input type="radio" name="ver" value="nadie" />Sin asignar <span data-cuenta="nadie">1</span></label>
+          </fieldset>
+          <ul class="demo__filas">
+            <li><button class="fila" type="button" data-hilo="luis" data-de="nadie" aria-current="true">
+              <span class="fila__foto" aria-hidden="true">LB</span>
+              <span class="fila__nombre">Luis Batista</span><time>8 min</time>
+              <span class="fila__ultimo">¿A qué hora abren el sábado?</span>
+              <span class="fila__de"><span data-responsable>sin asignar</span></span>
+            </button></li>
+            <li><button class="fila" type="button" data-hilo="carla" data-de="mia">
+              <span class="fila__foto" aria-hidden="true">CR</span>
+              <span class="fila__nombre">Carla Ríos</span><time>2 min</time>
+              <span class="fila__ultimo">Gracias. ¿Puedo pagar con tarjeta?</span>
+              <span class="fila__de"><span data-responsable>Ada Acme</span></span>
+            </button></li>
+            <li><button class="fila" type="button" data-hilo="marta" data-de="mia">
+              <span class="fila__foto" aria-hidden="true">MH</span>
+              <span class="fila__nombre">Marta Him</span><time>21 min</time>
+              <span class="fila__ultimo">Vi su promoción, ¿sigue vigente?</span>
+              <span class="fila__de"><span data-responsable>Ada Acme</span> · Instagram</span>
+            </button></li>
+            <li><button class="fila" type="button" data-hilo="oscar" data-de="dana">
+              <span class="fila__foto" aria-hidden="true">ÓP</span>
+              <span class="fila__nombre">Óscar Pinzón</span><time>1 h</time>
+              <span class="fila__ultimo">Listo, ya hice la transferencia.</span>
+              <span class="fila__de"><span data-responsable>Dana Demo</span></span>
+            </button></li>
+            <li><button class="fila" type="button" data-hilo="elena" data-de="mia">
+              <span class="fila__foto" aria-hidden="true">EC</span>
+              <span class="fila__nombre">Elena Cedeño</span><time>ayer</time>
+              <span class="fila__ultimo">Necesito reprogramar, por favor.</span>
+              <span class="fila__de"><span data-responsable>Ada Acme</span> · Messenger</span>
+            </button></li>
+          </ul>
+          <p class="demo__vacia" hidden>Todas tienen responsable.</p>
+        </div>
+        <div class="demo__hilo">
+          <article class="hilo" id="hilo-luis" data-de="nadie">
+            <header class="hilo__cab">
+              <button class="hilo__volver" type="button">Volver</button>
+              <div><h3>Luis Batista</h3><p><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</p></div>
+              <span class="hilo__estado" role="status">Sin asignar</span>
+            </header>
+            <ol class="hilo__mensajes" tabindex="0" aria-label="Conversación con Luis Batista">
+              <li class="burbuja">Hola, buenas tardes.<small>Luis Batista · 2:41</small></li>
+              <li class="burbuja">¿A qué hora abren el sábado?<small>Luis Batista · 2:41</small></li>
+            </ol>
+          </article>
+          <article class="hilo" id="hilo-carla" data-de="mia" hidden>
+            <header class="hilo__cab">
+              <button class="hilo__volver" type="button">Volver</button>
+              <div><h3>Carla Ríos</h3><p><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</p></div>
+              <span class="hilo__estado" role="status">Atiendes tú</span>
+            </header>
+            <ol class="hilo__mensajes" tabindex="0" aria-label="Conversación con Carla Ríos">
+              <li class="burbuja">Buenos días, quisiera cambiar mi cita del jueves.<small>Carla Ríos · 9:12</small></li>
+              <li class="burbuja burbuja--equipo">Hola, Carla. Con gusto. ¿Te sirve el viernes a las 10:00 a. m.?<small>Ada Acme · 9:13</small></li>
+              <li class="burbuja">Sí, perfecto. ¿En la sucursal de Costa del Este?<small>Carla Ríos · 9:15</small></li>
+              <li class="burbuja burbuja--nota">@Dana confirma que el viernes hay cupo en Costa del Este.<small>Nota interna · Ada Acme · 9:16</small></li>
+              <li class="burbuja burbuja--equipo">Esa misma. Quedas agendada para el viernes a las 10:00 a. m.<small>Ada Acme · 9:18</small></li>
+              <li class="burbuja">Gracias. ¿Puedo pagar con tarjeta?<small>Carla Ríos · 9:19</small></li>
+            </ol>
+          </article>
+          <article class="hilo" id="hilo-marta" data-de="mia" hidden>
+            <header class="hilo__cab">
+              <button class="hilo__volver" type="button">Volver</button>
+              <div><h3>Marta Him</h3><p><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#i-ig"/></svg>Instagram</p></div>
+              <span class="hilo__estado" role="status">Atiendes tú</span>
+            </header>
+            <ol class="hilo__mensajes" tabindex="0" aria-label="Conversación con Marta Him">
+              <li class="burbuja">Vi su promoción, ¿sigue vigente?<small>Marta Him · 2:20</small></li>
+            </ol>
+          </article>
+          <article class="hilo" id="hilo-oscar" data-de="dana" hidden>
+            <header class="hilo__cab">
+              <button class="hilo__volver" type="button">Volver</button>
+              <div><h3>Óscar Pinzón</h3><p><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</p></div>
+              <span class="hilo__estado" role="status">Atiende Dana Demo</span>
+            </header>
+            <ol class="hilo__mensajes" tabindex="0" aria-label="Conversación con Óscar Pinzón">
+              <li class="burbuja burbuja--equipo">Hola, Óscar. Te paso los datos para la transferencia.<small>Dana Demo · 1:22</small></li>
+              <li class="burbuja">Listo, ya hice la transferencia.<small>Óscar Pinzón · 1:40</small></li>
+            </ol>
+          </article>
+          <article class="hilo" id="hilo-elena" data-de="mia" hidden>
+            <header class="hilo__cab">
+              <button class="hilo__volver" type="button">Volver</button>
+              <div><h3>Elena Cedeño</h3><p><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#i-msg"/></svg>Messenger</p></div>
+              <span class="hilo__estado" role="status">Atiendes tú</span>
+            </header>
+            <ol class="hilo__mensajes" tabindex="0" aria-label="Conversación con Elena Cedeño">
+              <li class="burbuja">Necesito reprogramar, por favor.<small>Elena Cedeño · ayer</small></li>
+            </ol>
+          </article>
+          <button class="demo__tomar btn" type="button">Tomar conversación</button>
+          <form class="redactar" hidden>
+            <fieldset class="pestanas">
+              <legend class="solo-lector">Escribir como</legend>
+              <label><input type="radio" name="tipo" value="equipo" checked />WhatsApp</label>
+              <label><input type="radio" name="tipo" value="nota" />Nota interna</label>
+            </fieldset>
+            <input class="redactar__texto" name="texto" aria-label="Mensaje" placeholder="Escribe la respuesta" autocomplete="off" maxlength="240" />
+            <button class="btn" type="submit">Enviar</button>
+          </form>
+        </div>
+      </div>
+      <p class="demo__pie nota ancho">Demostración con datos ficticios. Nada de lo que escribas sale de esta página.</p>
+    </section>
+
+    <section class="forma ancho">
+      <div class="forma__texto">
+        <div><h2>Tu WhatsApp hoy: un remolino.</h2>
+        <p>Mensajes que llegan a cinco celulares y nadie sabe quién responde.</p></div>
+        <div><h2>Eficore le da forma.</h2>
+        <p>Cada conversación llega a una sola bandeja y tiene un responsable.</p></div>
+        <div><h2>Y todo queda a la vista.</h2>
+        <p>Supervisión en tiempo real, sin perseguir a nadie.</p></div>
+      </div>
+      <ul class="forma__mensajes" aria-hidden="true">
+        <li><span>¿Quién me atiende?</span><b>Ada</b></li>
+        <li><span>Hola, ¿siguen ahí?</span><b>Dana</b></li>
+        <li><span>Ya les pagué, ¿lo recibieron?</span><b>Ada</b></li>
+        <li><span>¿A qué hora abren mañana?</span><b>Ada</b></li>
+        <li><span>Es la tercera vez que escribo</span><b>Dana</b></li>
+      </ul>
+    </section>
+
+    <section class="orden" id="producto">
+      <div class="orden__in ancho">
+        <h2>Orden, responsables y visibilidad. Sin cambiar de app.</h2>
+        <ul class="orden__ideas">
+          <li><svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-bandeja"/></svg><h3>Una sola bandeja</h3>
+            <p>Todos tus números de WhatsApp, y los mensajes directos de Instagram y Messenger, en un solo lugar. Nada se queda atrapado en el celular de nadie.</p></li>
+          <li><svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-persona"/></svg><h3>Cada conversación tiene dueño</h3>
+            <p>Asignar, tomar o transferir. En todo momento se sabe quién responde qué, y el historial queda completo.</p></li>
+          <li><svg class="ia m-oliva" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-ojo"/></svg><h3>Supervisión sin perseguir</h3>
+            <p>Los supervisores ven la operación en vivo: qué está atendido, qué espera respuesta y cómo se resolvió cada caso.</p></li>
+          <li><svg class="ia m-azul" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-campana"/></svg><h3>Notificaciones que sí llegan</h3>
+            <p>En la compu y en el celular, a la persona correcta. Sin ruido para el resto del equipo.</p></li>
+        </ul>
+        <figure class="orden__cel captura llega">
+          <button type="button" popovertarget="foto-telefono">
+            <img src="/eficore-bandeja-telefono.jpg" width="780" height="1688" loading="lazy" decoding="async"
+                 alt="Eficore en el teléfono: lista de conversaciones con su responsable y barra inferior de Abiertas, Queue, Para mí y Cerradas.">
+            <span class="captura__lupa">Ampliar</span>
+          </button>
+          <figcaption class="nota">Captura real de la plataforma. Datos de demostración.</figcaption>
         </figure>
-        <img class="pp__cel" src="/eficore-bandeja-telefono.jpg" width="780" height="1688" loading="lazy" decoding="async"
-             alt="Eficore en el teléfono: lista de conversaciones con su responsable y barra inferior de Abiertas, Queue, Para mí y Cerradas.">
       </div>
     </section>
 
-    <!-- 2 · Orden, responsables y visibilidad: sobre el lienzo, sin panel -->
-    <section class="s-orden">
-      <figure class="s-orden__fig reveal">
-        <h3 class="fig-t">El equipo se coordina dentro del hilo, sin que el cliente lo vea</h3>
+    <section class="notas ancho">
+      <h3>El equipo se coordina dentro del hilo, sin que el cliente lo vea</h3>
+      <figure class="llega">
         <picture>
           <source media="(max-width:600px)" srcset="/eficore-bandeja-nota-angosta.jpg" width="1122" height="592">
           <img src="/eficore-bandeja-nota.jpg" width="670" height="300" loading="lazy" decoding="async"
                alt="Hilo de una conversación en Eficore con una nota interna dentro de un recuadro punteado que menciona a una persona del equipo, entre los mensajes de la clienta.">
         </picture>
-        <figcaption class="pie">Captura real de la plataforma. Datos de demostración. La nota queda dentro de
-        la conversación y marcada como interna — el cliente no la recibe nunca.</figcaption>
+        <figcaption class="nota">Captura real de la plataforma. Datos de demostración. La nota queda dentro de la conversación y marcada como interna: el cliente no la recibe nunca.</figcaption>
       </figure>
-      <div class="s-orden__txt">
-        <h2>Orden, responsables y visibilidad. Sin cambiar de app.</h2>
-        <ul class="ideas">
-          <li class="reveal">
-            <span class="chip"><svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-bandeja"/></svg></span>
-            <div><h3>Una sola bandeja</h3>
-            <p>Todos tus números de WhatsApp — y los mensajes directos de Instagram y Messenger — en un solo lugar. Nada se queda atrapado en el celular de nadie.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="chip"><svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-persona"/></svg></span>
-            <div><h3>Cada conversación tiene dueño</h3>
-            <p>Asignar, tomar o transferir. En todo momento se sabe quién responde qué — y el historial queda completo.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="chip"><svg class="ia m-oliva" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-ojo"/></svg></span>
-            <div><h3>Supervisión sin perseguir</h3>
-            <p>Los supervisores ven la operación en vivo: qué está atendido, qué espera respuesta y cómo se resolvió cada caso.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="chip"><svg class="ia m-azul" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-campana"/></svg></span>
-            <div><h3>Notificaciones que sí llegan</h3>
-            <p>En la compu y en el celular, a la persona correcta. Sin ruido para el resto del equipo.</p></div>
-          </li>
-        </ul>
-      </div>
     </section>
 
-    <!-- 3 · Campañas: la única banda a todo el ancho (hija directa de main) -->
-    <section class="banda hay-motivo" id="campanas">
-      <svg class="motif motif--vapor-b" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round">
-        <path d="M210 560 C 186 480, 238 430, 214 350 C 192 280, 240 220, 222 150 C 212 110, 226 80, 220 48"/>
-        <path d="M310 585 C 340 500, 282 440, 316 355 C 344 285, 296 225, 322 150 C 334 112, 320 78, 328 30"/>
-      </svg>
-      <div class="banda__in">
-        <h2>Toda tu cartera, en un solo envío</h2>
-        <p class="lead">Recordatorios de pago, renovaciones, promociones: eliges la plantilla y
-        a quién le llega, y sale en minutos. Las respuestas caen en la misma bandeja de tu
-        equipo, listas para cerrar.</p>
-
-        <div class="camp">
-          <div class="camp__puntos">
-            <div class="punto">
-              <span class="chip"><svg class="ia osc m-cafe" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-megafono"/></svg></span>
-              <div>
-                <h3>Plantillas aprobadas, envío en lote</h3>
-                <p>Eliges la plantilla, eliges a quién le llega, y sale. Cada envío queda registrado con su estado: enviado, entregado, leído.</p>
-              </div>
-            </div>
-            <div class="punto">
-              <span class="chip"><svg class="ia osc m-rosa" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-barras"/></svg></span>
-              <div>
-                <h3>Resultados que se ven</h3>
-                <p>Cuántos salieron, cuántos llegaron y cuántos lo leyeron — por campaña, en el mismo tablero donde tu equipo atiende.</p>
-              </div>
-            </div>
-            <div class="punto">
-              <span class="chip"><svg class="ia osc m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-ok"/></svg></span>
-              <div>
-                <h3>Tu número, siempre bien parado</h3>
-                <p>Cada envío lleva botón de baja y la baja se respeta sola. Menos bloqueos y reportes — tu número mantiene reputación para seguir vendiendo.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- El envío sale, el cliente responde, tu equipo cierra -->
-          <div class="tel" aria-label="Ejemplo de campaña: recordatorio de renovación con respuesta del cliente">
-            <div class="msg">Hola, Marta. Tu póliza vence el 30 de julio. Si quieres, la renovamos desde ya y no pierdes cobertura.
-              <time>10:31</time>
-            </div>
-            <div class="quick"><span>Renovar ahora</span><span>Darme de baja</span></div>
-            <div class="msg msg--in">Renovar ahora
-              <time>10:34</time>
-            </div>
-            <div class="baja">
-              <svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>
-              La respuesta cae en tu bandeja, asignada — lista para cerrar la venta.
-            </div>
-            <div class="kpis">
-              <span class="k-env">Enviados 214</span>
-              <span class="k-ent">Entregados 209</span>
-              <span class="k-baj">Leídos 121</span>
-            </div>
-          </div>
+    <section class="campanas horizonte" id="campanas" data-luz="noche">
+      <div class="horizonte__suelo"></div>
+      <div class="campanas__in ancho">
+        <div class="campanas__texto">
+          <h2>Toda tu cartera, en un solo envío</h2>
+          <p class="bajada">Recordatorios de pago, renovaciones, promociones: eliges la plantilla y a quién le llega, y sale en minutos. Las respuestas caen en la misma bandeja de tu equipo, listas para cerrar.</p>
+          <ul class="campanas__puntos">
+            <li><svg class="ia m-cafe" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-megafono"/></svg><div><h3>Plantillas aprobadas, envío en lote</h3>
+              <p>Eliges la plantilla, eliges a quién le llega, y sale. Cada envío queda registrado con su estado: enviado, entregado, leído.</p></div></li>
+            <li><svg class="ia m-rosa" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-barras"/></svg><div><h3>Resultados que se ven</h3>
+              <p>Cuántos salieron, cuántos llegaron y cuántos lo leyeron, por campaña, en el mismo tablero donde tu equipo atiende.</p></div></li>
+            <li><svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-ok"/></svg><div><h3>Tu número, siempre bien parado</h3>
+              <p>Cada envío lleva botón de baja y la baja se respeta sola. Menos bloqueos y reportes: tu número mantiene reputación para seguir vendiendo.</p></div></li>
+          </ul>
         </div>
-
-        <div class="aviso-ley">
-          <svg class="ia osc m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-escudo"/></svg>
-          <p>Diseñado para operar con la Ley 81 de Panamá en mente: se envía a quien dio su
-          número para eso, la baja se respeta de inmediato y todo queda registrado.</p>
+        <div class="envio" data-luz="dia" role="group" aria-label="Ejemplo de campaña: recordatorio de renovación con respuesta del cliente">
+          <p class="burbuja burbuja--equipo">Hola, Marta. Tu póliza vence el 30 de julio. Si quieres, la renovamos desde ya y no pierdes cobertura.<small>10:31</small></p>
+          <p class="envio__botones"><span>Renovar ahora</span><span>Darme de baja</span></p>
+          <p class="burbuja">Renovar ahora<small>10:34</small></p>
+          <p class="envio__cae"><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>La respuesta cae en tu bandeja, asignada y lista para cerrar la venta.</p>
+          <dl class="envio__cuenta">
+            <div><dt>Enviados</dt><dd>214</dd></div>
+            <div><dt>Entregados</dt><dd>209</dd></div>
+            <div><dt>Leídos</dt><dd>121</dd></div>
+          </dl>
+        </div>
+        <div class="aviso campanas__ley">
+          <svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-escudo"/></svg>
+          <p>Diseñado para operar con la <a class="enlace" href="/eficore/ley-81/">Ley 81 de Panamá</a> en mente: se envía a quien dio su número para eso, la baja se respeta de inmediato y todo queda registrado.</p>
         </div>
       </div>
     </section>
 
-    <!-- 4 · En lugar del video: la misma bandeja en modo oscuro -->
-    <section class="s-oscuro">
-      <figure class="reveal">
-        <div class="s-oscuro__vista">
-          <img src="/eficore-bandeja-oscuro.jpg" width="1440" height="900" loading="lazy" decoding="async"
-               alt="Eficore en modo oscuro: la misma bandeja con la lista de conversaciones, el hilo de la clienta y su ficha, sobre fondo azul muy oscuro.">
-        </div>
-        <figcaption class="pie">La misma bandeja en modo oscuro. Datos de demostración.</figcaption>
-      </figure>
+    <section class="modo" aria-label="Modo claro y modo oscuro">
+      <div class="modo__in">
+        <label class="interruptor"><input type="checkbox" role="switch" checked /><span>Modo oscuro</span></label>
+        <figure>
+          <div class="modo__vistas">
+            <img src="/eficore-bandeja-escritorio.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                 alt="Eficore en escritorio: lista de conversaciones a la izquierda, el hilo de una clienta con una nota interna al centro y la ficha del cliente a la derecha.">
+            <img src="/eficore-bandeja-oscuro.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                 alt="Eficore en modo oscuro: la misma bandeja con la lista de conversaciones, el hilo de la clienta y su ficha, sobre fondo azul muy oscuro.">
+          </div>
+          <figcaption class="nota">La misma bandeja en modo oscuro y en modo claro. Capturas reales, datos de demostración.</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <!-- 5 · Tech Provider: texto angosto, sin rejilla. SIN logo de Meta a propósito:
-         el asset oficial no está licenciado (ver docs/BACKLOG.md); el claim en texto sí es uso legítimo. -->
-    <section class="s-tp hay-motivo" id="techprovider">
-      <svg class="motif motif--grano" viewBox="0 0 200 260" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width="1" stroke-linecap="round">
-        <ellipse cx="100" cy="130" rx="76" ry="110" transform="rotate(18 100 130)"/>
-        <path d="M76 36 C 120 88, 78 162, 124 222"/>
-      </svg>
+    <!-- Sin el logo de Meta: su uso no está licenciado, el texto sí es legítimo. -->
+    <section class="techprovider ancho" id="techprovider">
       <h2>Somos Tech Provider de Meta</h2>
-      <p class="lead">Eficore no se cuelga de un celular ni de un WhatsApp Web disfrazado:
-      se conecta a la API oficial de WhatsApp con una aplicación propia que Meta revisó y
-      aprobó. Eso cambia lo que podemos hacer por ti.</p>
-
-      <dl class="tp-hechos">
-        <div class="reveal">
-          <dt>App Review aprobado</dt>
-          <dd>La aplicación pasó el App Review de Meta: la revisión formal donde
-          Meta examina y aprueba lo que una plataforma puede hacer. No es un
-          simple registro.</dd>
-        </div>
-        <div class="reveal">
-          <dt>Tu cuenta sigue siendo tuya</dt>
-          <dd>La cuenta de WhatsApp Business queda a nombre de tu negocio, con tu número.
-          Alijerik pone la plataforma y la operación técnica.</dd>
-        </div>
-        <div class="reveal">
-          <dt>Sin intermediarios</dt>
-          <dd>Ponemos tu número en línea nosotros mismos, con acceso directo a Meta —
-          sin tickets con revendedores ni esperas de terceros.</dd>
-        </div>
+      <p class="bajada">Eficore no se cuelga de un celular ni de un WhatsApp Web disfrazado: se conecta a la API oficial de WhatsApp con una aplicación propia que Meta revisó y aprobó. Eso cambia lo que podemos hacer por ti.</p>
+      <dl>
+        <div><dt>App Review aprobado</dt>
+          <dd>La aplicación pasó el App Review de Meta: la revisión formal donde Meta examina y aprueba lo que una plataforma puede hacer. No es un simple registro.</dd></div>
+        <div><dt>Tu cuenta sigue siendo tuya</dt>
+          <dd>La cuenta de WhatsApp Business queda a nombre de tu negocio, con tu número. Alijerik pone la plataforma y la operación técnica.</dd></div>
+        <div><dt>Sin intermediarios</dt>
+          <dd>Ponemos tu número en línea nosotros mismos, con acceso directo a Meta: sin tickets con revendedores ni esperas de terceros.</dd></div>
       </dl>
-
-      <div class="tp-canales">
-        <span class="pill"><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-wa"/></svg>WhatsApp</span>
-        <span class="pill"><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-msg"/></svg>Messenger</span>
-        <span class="pill"><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-ig"/></svg>Instagram</span>
-        <p>La misma bandeja atiende también los mensajes directos de Instagram y los chats
-        de Messenger — cada hilo marcado con su canal.</p>
+      <div class="techprovider__canales">
+        <p><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-wa"/></svg>WhatsApp</p>
+        <p><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-msg"/></svg>Messenger</p>
+        <p><svg fill="currentColor" aria-hidden="true" viewBox="0 0 256 256"><use href="#i-ig"/></svg>Instagram</p>
+        <p class="nota">La misma bandeja atiende también los mensajes directos de Instagram y los chats de Messenger, cada hilo marcado con su canal.</p>
       </div>
     </section>
 
-    <!-- 6 · Precios: el único lugar con tarjetas -->
-    <section class="s-precios" id="precios">
-      <h2>5 usuarios por $39. Sí, cinco.</h2>
-      <p class="lead">En Panamá lo normal es pagar entre $40 y $90 al mes por tres a cinco
-      agentes — y hay quien cobra $89 por cuatro. Además, muchos suman su propia tarifa por
-      cada mensaje de campaña que mandas. Aquí no: un plan, un add-on fijo, y solo la tarifa
-      de Meta a costo.</p>
+    <section class="precios" id="precios">
+      <div class="precios__in ancho">
+        <h2>5 usuarios por $39. Sí, cinco.</h2>
+        <p class="bajada">En Panamá lo normal es pagar entre $40 y $90 al mes por tres a cinco agentes, y hay quien cobra $89 por cuatro. Además, muchos suman su propia tarifa por cada mensaje de campaña que mandas. Aquí no: un plan, un add-on fijo, y solo la tarifa de Meta a costo.</p>
 
-      <div class="p-cards">
-        <div class="p-card p-card--dest">
-          <div class="p-head">
+        <div class="plan">
+          <div class="plan__cuenta">
             <h3>Eficore</h3>
-            <span class="p-tag">EL PLAN</span>
+            <p class="plan__cifra"><strong data-total>$39</strong> <span>al mes · <span data-incluye>incluye 5 usuarios</span></span></p>
+            <div class="equipo" hidden>
+              <span id="equipo-rotulo">Personas en tu equipo</span>
+              <div role="group" aria-labelledby="equipo-rotulo">
+                <button type="button" data-paso="-1" aria-label="Quitar una persona">−</button>
+                <output>5</output>
+                <button type="button" data-paso="1" aria-label="Agregar una persona">+</button>
+              </div>
+              <label class="interruptor"><input type="checkbox" role="switch" data-campanas /><span>Con campañas</span></label>
+            </div>
+            <a class="btn" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20una%20demo%20de%20Eficore" target="_blank" rel="noopener">Solicitar una demo</a>
+            <p class="nota">Prueba de 15 días para conocerlo con tu equipo.</p>
           </div>
-          <div class="p-precio"><strong>$39</strong><span>al mes · incluye 5 usuarios</span></div>
-          <ul class="p-lista">
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Bandeja compartida con todos tus números de WhatsApp</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Conversaciones asignadas, con historial completo</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Supervisión de la operación en vivo</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Notificaciones en la compu y el celular</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Plantillas de WhatsApp para respuestas y avisos</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Notas internas y menciones dentro del hilo</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Se instala como app en escritorio y celular</li>
+          <div class="plan__trae">
+          <ul class="lista">
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Bandeja compartida con todos tus números de WhatsApp</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Conversaciones asignadas, con historial completo</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Supervisión de la operación en vivo</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Notificaciones en la compu y el celular</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Plantillas de WhatsApp para respuestas y avisos</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Notas internas y menciones dentro del hilo</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Se instala como app en escritorio y celular</span></li>
           </ul>
-          <div class="p-mas">¿Equipo más grande? <b>+$10 al mes</b> por usuario adicional,
-          o <b>5 usuarios más por $39</b> — el mismo precio del plan.</div>
-          <a class="btn-p btn-p--inv" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20una%20demo%20de%20Eficore" target="_blank" rel="noopener">Solicitar una demo</a>
-          <p class="p-prueba">Prueba de 15 días para conocerlo con tu equipo.</p>
+          <p class="plan__mas">¿Equipo más grande? <b>+$10 al mes</b> por usuario adicional, o <b>5 usuarios más por $39</b>, el mismo precio del plan.</p>
+          </div>
         </div>
 
-        <div class="p-card">
-          <div class="p-head">
+        <div class="suma">
+          <div>
             <h3>Campañas</h3>
-            <span class="p-tag">ADD-ON</span>
+            <p class="suma__cifra"><strong>$56</strong> al mes, sobre el plan · + tarifa de Meta por mensaje</p>
+            <p>Se activa sobre el plan, cuando tu operación lo pida. Las respuestas que generen tus campañas caen en la misma bandeja del equipo.</p>
           </div>
-          <div class="p-precio"><strong>$56</strong><span>al mes · + tarifa de Meta por mensaje</span></div>
-          <ul class="p-lista">
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Envíos en lote con plantillas aprobadas por Meta</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Botón de baja en cada envío, respetado al instante</li>
-            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Resultados por campaña: enviados, entregados, leídos</li>
+          <ul class="lista">
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Envíos en lote con plantillas aprobadas por Meta</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Botón de baja en cada envío, respetado al instante</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Resultados por campaña: enviados, entregados, leídos</span></li>
           </ul>
-          <div class="p-mas">Se activa sobre el plan, cuando tu operación lo pida.
-          Las respuestas que generen tus campañas caen en la misma bandeja del equipo.</div>
         </div>
       </div>
+    </section>
 
-      <!-- El arranque: cargo único, con dos puertas. La gratis es real desde hoy —
-           el cliente puede hacer el trámite de Meta por su cuenta y la conexión no
-           se cobra — y además ancla el valor de la vía paga. -->
-      <div class="arranque reveal">
-        <div class="arranque__intro">
-          <h3>El arranque, una sola vez</h3>
-          <p>Poner tu número en la API de WhatsApp es un trámite que en el mercado se cobra
-          entre <b>$200 y $300</b>. Aquí tiene dos puertas:</p>
-        </div>
-        <div class="arranque__vias">
-          <div class="via">
-            <span class="via__tag via__tag--nos">LO HACEMOS NOSOTROS</span>
-            <div class="via__precio"><strong>$159</strong><span>pago único · llave en mano</span></div>
-            <ul class="p-lista">
-              <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Tu número conectado y andando dentro de Eficore</li>
-              <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>El primer set de plantillas, redactado y sometido a aprobación de Meta</li>
-              <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Sesión de arranque con tu equipo, sobre tus casos</li>
-            </ul>
-            <p class="via__nota">Un solo pago cubre <b>todos los números</b> que conectes en tu
-            primer mes. ¿Sumas otro número más adelante? <b>$99 por número</b>, una sola vez.</p>
-          </div>
-          <div class="via via--libre">
-            <span class="via__tag via__tag--tu">LO HACES TÚ</span>
-            <div class="via__precio"><strong>$0</strong></div>
-            <p>¿Prefieres hacer el trámite con Meta por tu cuenta? Te pasamos la guía y
-            conectamos tu número a Eficore <b>sin cargo</b>.</p>
-          </div>
-        </div>
-        <p class="arranque__tp">Podemos hacer el arranque de punta a punta porque somos
-        <a class="enlace" href="#techprovider">Tech Provider de Meta</a>: acceso directo, sin intermediarios
-        ni tickets con terceros.</p>
+    <section class="arranque ancho">
+      <div class="arranque__intro">
+        <h2>El arranque, una sola vez</h2>
+        <p>Poner tu número en la API de WhatsApp es un trámite que en el mercado se cobra entre <b>$200 y $300</b>. Aquí tiene dos puertas:</p>
       </div>
+      <div class="via">
+        <h3>Lo hacemos nosotros</h3>
+        <p class="via__cifra"><strong>$159</strong> pago único, llave en mano</p>
+        <ul class="lista">
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Tu número conectado y andando dentro de Eficore</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>El primer set de plantillas, redactado y sometido a aprobación de Meta</span></li>
+            <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Sesión de arranque con tu equipo, sobre tus casos</span></li>
+          </ul>
+        <p class="nota">Un solo pago cubre <b>todos los números</b> que conectes en tu primer mes. ¿Sumas otro número más adelante? <b>$99 por número</b>, una sola vez.</p>
+      </div>
+      <div class="via via--tuya">
+        <h3>Lo haces tú</h3>
+        <p class="via__cifra"><strong>$0</strong></p>
+        <p>¿Prefieres hacer el trámite con Meta por tu cuenta? Te pasamos la guía y conectamos tu número a Eficore <b>sin cargo</b>.</p>
+      </div>
+      <p class="arranque__tp">Podemos hacer el arranque de punta a punta porque somos <a class="enlace" href="#techprovider">Tech Provider de Meta</a>: acceso directo, sin intermediarios ni tickets con terceros.</p>
+    </section>
 
-      <div class="meta-nota">
+    <section class="tarifa ancho">
+      <div class="aviso">
         <svg class="ia m-azul" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-info"/></svg>
         <div>
           <h3>La tarifa de WhatsApp, sin letra pequeña</h3>
-          <p>Cuando un cliente te escribe y tu equipo responde, Meta no cobra nada. Cuando tú
-          inicias la conversación — un recordatorio, una promoción — el mensaje sale con una
-          plantilla y Meta cobra una tarifa <b>por mensaje entregado</b>, que depende del país
-          del destinatario y del tipo de plantilla.</p>
-          <p>Esa tarifa se factura al <b>precio de lista de Meta</b> — el mismo que cualquiera
-          puede consultar en la
-          <a class="enlace" href="https://business.whatsapp.com/products/platform-pricing" target="_blank" rel="noopener">página oficial de precios de Meta</a>.
-          Sin sorpresas en el estado de cuenta.</p>
+          <p>Recibir mensajes de tus clientes no cuesta nada. Por los que tú envías, Meta cobra una tarifa <b>por mensaje entregado</b>, que depende del país del destinatario y del tipo de mensaje. Desde el 1 de octubre de 2026 eso incluye las respuestas de tu equipo, no solo las plantillas de recordatorio o promoción. Si el cliente llega desde un anuncio que abre WhatsApp, los mensajes de esa ventana gratuita no se cobran.</p>
+          <p>Esa tarifa se factura al <b>precio de lista de Meta</b>, el mismo que cualquiera puede consultar en la <a class="enlace" href="https://business.whatsapp.com/products/platform-pricing" target="_blank" rel="noopener">página oficial de precios de Meta</a>. Sin sorpresas en el estado de cuenta.</p>
         </div>
       </div>
     </section>
 
-    <!-- 7 · Llamado final: angosto, con más aire -->
-    <section class="cta-fin hay-motivo">
-      <svg class="motif motif--heart" viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width=".7" stroke-linecap="round">
-        <path d="M24 12.2 C 23 10.6, 20.6 10.2, 19.2 11.7 C 17.6 13.4, 18.8 15.2, 24 17.8 C 29.2 15.2, 30.4 13.4, 28.8 11.7 C 27.4 10.2, 25 10.6, 24 12.2 Z" transform="translate(0 8) scale(1.35) translate(-8 -6)"/>
-      </svg>
+    <section class="cierre ancho">
       <h2>¿Te lo imaginas en tu operación?</h2>
-      <p class="lead">Cuéntanos cómo trabaja tu equipo hoy y te mostramos Eficore andando, con tus casos.</p>
+      <p class="bajada">Cuéntanos cómo trabaja tu equipo hoy y te mostramos Eficore andando, con tus casos.</p>
       <div class="btns">
-        <a class="btn-p" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20una%20demo%20de%20Eficore" target="_blank" rel="noopener">Solicitar una demo</a>
-        <a class="btn-g" href="mailto:contacto@alijerik.com?subject=Demo%20de%20Eficore">Escribir por correo</a>
+        <a class="btn" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20una%20demo%20de%20Eficore" target="_blank" rel="noopener">Solicitar una demo</a>
+        <a class="btn btn--suave" href="mailto:contacto@alijerik.com?subject=Demo%20de%20Eficore">Escribir por correo</a>
       </div>
     </section>
-
-    <!-- 8 · Pie: la taza de la marca parte la línea -->
-    <footer>
-      <div class="f-divide">
-        <svg class="f-cup" viewBox="0 0 48 52" aria-hidden="true">
-          <g fill="none" stroke="#C2410C" stroke-width="1.4" stroke-linecap="round">
-            <path class="f-vapor f-vapor--1" d="M18 8 c -1.5 -2.5, 1.5 -4.5, 0 -7"/>
-            <path class="f-vapor f-vapor--2" d="M27 9 c 1.5 -2.5, -1.5 -4.5, 0 -7"/>
-          </g>
-          <path d="M7 20 C 7.5 33, 14 46, 24 46 C 34 46, 40.5 33, 41 20 Z" fill="#C2410C" stroke="#C2410C" stroke-width="1.2"/>
-          <path d="M40 22 c 6.5 0.5, 6.5 12, -0.5 13" fill="none" stroke="#C2410C" stroke-width="1.4"/>
-          <ellipse cx="24" cy="20" rx="17" ry="7" fill="#8A2D08"/>
-          <path d="M24 18.2 C 23 16.6, 20.6 16.2, 19.2 17.7 C 17.6 19.4, 18.8 21.2, 24 23.8 C 29.2 21.2, 30.4 19.4, 28.8 17.7 C 27.4 16.2, 25 16.6, 24 18.2 Z" fill="#FCFCFA"/>
-        </svg>
-      </div>
-
-      <div class="f-grid">
-        <div class="f-brand">
-          <div class="fw">EFICORE</div>
-          <p>La plataforma de WhatsApp para equipos. Diseñada, construida y operada por Alijerik en Panamá.</p>
-        </div>
-        <div class="f-col">
-          <h5>PRODUCTO</h5>
-          <a href="https://eficore.alijerik.com" target="_blank" rel="noopener">Entrar a la plataforma</a>
-          <a href="#precios">Precios</a>
-          <a href="#techprovider">Tech Provider de Meta</a>
-          <a href="/eficore/alternativa-panamena/">Alternativa panameña a Whaticket y Wati</a>
-          <a href="/eficore/ley-81/">Ley 81 y WhatsApp en clínicas</a>
-          <a href="/formula-antislop/">Por qué tu sitio se ve hecho con IA</a>
-          <a href="https://wa.me/50760933039?text=Hola%2C%20quiero%20una%20demo%20de%20Eficore" target="_blank" rel="noopener">Solicitar una demo</a>
-          <a href="/">Conocer Alijerik</a>
-        </div>
-        <div class="f-col">
-          <h5>LEGAL</h5>
-          <a href="/privacidad/">Privacidad</a>
-          <a href="/condiciones/">Condiciones del servicio</a>
-          <a href="/eliminacion-de-datos/">Eliminación de datos</a>
-        </div>
-      </div>
-
-      <div class="f-legal">
-        <span>© 2026 Alijerik · Ciudad de Panamá, Panamá</span>
-        <span class="firma">Un producto servido con calma.</span>
-      </div>
-    </footer>
   </main>
+
+  <!-- parcial: pie-dia -->
+
+  <div class="visor" id="foto-telefono" popover>
+    <button class="visor__cerrar" type="button" popovertarget="foto-telefono" popovertargetaction="hide">Cerrar</button>
+    <img class="visor__alta" src="/eficore-bandeja-telefono.jpg" width="780" height="1688" loading="lazy" alt="Eficore en el teléfono, ampliada." />
+  </div>
 
   <script type="module" src="/src/eficore/main.js"></script>
 </body>
