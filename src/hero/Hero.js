@@ -5,8 +5,6 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 import {
-  diskVertex,
-  diskFragment,
   particleVertex,
   particleFragment,
   starVertex,
@@ -19,14 +17,19 @@ import {
 
 const PALETTE = {
   lava: new THREE.Color("#ff3d00"),
-  forge: new THREE.Color("#ff8c00"),
+  caliente: new THREE.Color("#ff8a4d"),
   plasma: new THREE.Color("#00e5ff"),
   nebula: new THREE.Color("#7b2fff"),
 };
 
+// Desde arriba el polvo se lee como un disco que rodea el aro; de canto, como una mancha.
+const ALTURA_CAMARA = 4.4;
+
 export class Hero {
-  constructor(canvas, { particleCount = 18000 } = {}) {
+  constructor(canvas, { particleCount = 18000, centro, quieto = false }) {
     this.canvas = canvas;
+    this.centro = centro;
+    this.quieto = quieto;
     this.particleCount = particleCount;
     this.clock = new THREE.Clock();
     this.mouse = new THREE.Vector2(0, 0);
@@ -37,7 +40,6 @@ export class Hero {
 
     this._initRenderer();
     this._initScene();
-    this._initDisk();
     this._initParticles();
     this._initGalaxies();
     this._initStars();
@@ -46,7 +48,16 @@ export class Hero {
     this._bindEvents();
 
     this._animate = this._animate.bind(this);
-    this._raf = requestAnimationFrame(this._animate);
+    this.seguir();
+  }
+
+  seguir() {
+    if (this._raf === null) this._raf = requestAnimationFrame(this._animate);
+  }
+
+  pausar() {
+    cancelAnimationFrame(this._raf);
+    this._raf = null;
   }
 
   _initRenderer() {
@@ -55,9 +66,9 @@ export class Hero {
       antialias: true,
       powerPreference: "high-performance",
     });
-    this.pixelRatio = Math.min(window.devicePixelRatio, 2);
+    this.pixelRatio = Math.min(window.devicePixelRatio, 1.5);
     this.renderer.setPixelRatio(this.pixelRatio);
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
     this.renderer.setClearColor(0x000000, 1);
     // Tone-mapping: comprime los highlights HDR y evita el quemado a blanco
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -68,7 +79,7 @@ export class Hero {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(
       38,
-      window.innerWidth / window.innerHeight,
+      this.canvas.clientWidth / this.canvas.clientHeight,
       0.1,
       100
     );
@@ -78,49 +89,17 @@ export class Hero {
     this.baseFov = 38;
     this.baseAspect = 16 / 9;
     this._applyFov();
-    this.camera.position.set(0, 2.5, 6.4);
+    this.camera.position.set(0, ALTURA_CAMARA, 6.4);
     this.camera.lookAt(0, 0, 0);
 
     // Grupo que recibe el parallax
     this.world = new THREE.Group();
-    this.world.rotation.x = -0.22; // inclinación del disco para ver el anillo
+    this.world.rotation.x = -0.22; // inclinación del disco de polvo
     this.scene.add(this.world);
 
     // Fondo profundo (estrellas, galaxias, fugaces) con parallax propio, más sutil
     this.cosmos = new THREE.Group();
     this.scene.add(this.cosmos);
-  }
-
-  _initDisk() {
-    const geo = new THREE.PlaneGeometry(11, 11, 1, 1);
-    geo.rotateX(-Math.PI / 2); // acostar el disco en el plano XZ
-
-    this.diskMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 },
-        uPulse: { value: 0 },
-        uLava: { value: PALETTE.lava },
-        uForge: { value: PALETTE.forge },
-        uPlasma: { value: PALETTE.plasma },
-      },
-      vertexShader: diskVertex,
-      fragmentShader: diskFragment,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-
-    this.disk = new THREE.Mesh(geo, this.diskMat);
-    this.world.add(this.disk);
-
-    // Núcleo negro (esfera) que ocluye y da volumen al horizonte
-    const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.62, 48, 48),
-      new THREE.MeshBasicMaterial({ color: 0x000000 })
-    );
-    this.world.add(core);
-    this.core = core;
   }
 
   _initParticles() {
@@ -163,7 +142,7 @@ export class Hero {
         uTime: { value: 0 },
         uPixelRatio: { value: this.pixelRatio },
         uBurst: { value: 0 },
-        uLava: { value: PALETTE.lava },
+        uLava: { value: PALETTE.caliente },
         uPlasma: { value: PALETTE.plasma },
       },
       vertexShader: particleVertex,
@@ -343,7 +322,7 @@ export class Hero {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
     this.bloom = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight),
       0.35, // strength
       0.4, // radius
       0.72 // threshold — solo florea lo genuinamente brillante
@@ -356,7 +335,7 @@ export class Hero {
     this._onResize = this._onResize.bind(this);
     this._onPointer = this._onPointer.bind(this);
     window.addEventListener("resize", this._onResize);
-    window.addEventListener("pointermove", this._onPointer);
+    if (!this.quieto) window.addEventListener("pointermove", this._onPointer);
   }
 
   _onPointer(e) {
@@ -369,7 +348,9 @@ export class Hero {
   // FOV adaptativo: en pantallas verticales (aspect < base) crecemos el FOV
   // vertical para mantener constante el horizontal del encuadre apaisado.
   _applyFov() {
-    const aspect = window.innerWidth / window.innerHeight;
+    const ancho = this.canvas.clientWidth;
+    const alto = this.canvas.clientHeight;
+    const aspect = ancho / alto;
     this.camera.aspect = aspect;
     if (aspect < this.baseAspect) {
       const baseV = (this.baseFov * Math.PI) / 180;
@@ -379,13 +360,19 @@ export class Hero {
     } else {
       this.camera.fov = this.baseFov;
     }
+    // En vertical el campo de visión crece y el hueco se encoge: el disco compensa.
+    this.escala = aspect < 1 ? 1.75 : 1;
+    // Corre el encuadre sin cambiar la perspectiva: el disco se ve igual en cualquier lugar.
+    const { x, y } = this.centro();
+    this.camera.setViewOffset(ancho, alto, (0.5 - x) * ancho, (0.5 - y) * alto, ancho, alto);
     this.camera.updateProjectionMatrix();
   }
 
   _onResize() {
     this._applyFov();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.composer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
+    this.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.quieto) this.seguir();
   }
 
   // 0..1 — empuja las partículas hacia afuera al hacer scroll
@@ -394,8 +381,9 @@ export class Hero {
   }
 
   _animate() {
-    this._raf = requestAnimationFrame(this._animate);
-    const t = this.clock.getElapsedTime();
+    // Quieto dibuja un solo cuadro, con el disco ya formado.
+    this._raf = this.quieto ? null : requestAnimationFrame(this._animate);
+    const t = this.quieto ? 20 : this.clock.getElapsedTime();
 
     // Respiración del agujero negro
     const pulse = Math.sin(t * 0.8) * 0.5 + 0.5;
@@ -408,16 +396,14 @@ export class Hero {
     this.world.rotation.y = this.mouse.x * 0.35;
     this.world.rotation.x = -0.22 - this.mouse.y * 0.16;
     this.camera.position.x = this.mouse.x * 0.5;
-    this.camera.position.y = 2.5 - this.mouse.y * 0.3;
+    this.camera.position.y = ALTURA_CAMARA - this.mouse.y * 0.3;
     this.camera.lookAt(0, 0, 0);
 
-    this.diskMat.uniforms.uTime.value = t;
-    this.diskMat.uniforms.uPulse.value = pulse;
     this.particleMat.uniforms.uTime.value = t;
     this.particleMat.uniforms.uBurst.value = this.burst;
 
     // Respiración sutil del conjunto
-    const s = 1 + pulse * 0.015;
+    const s = this.escala * (1 + pulse * 0.015);
     this.world.scale.setScalar(s);
 
     this.starMat.uniforms.uTime.value = t;

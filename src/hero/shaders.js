@@ -26,74 +26,6 @@ const NOISE = /* glsl */ `
   }
 `;
 
-// ── DISCO DE ACRECIÓN ────────────────────────────────────────────────
-export const diskVertex = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-export const diskFragment = /* glsl */ `
-  precision highp float;
-  varying vec2 vUv;
-
-  uniform float uTime;
-  uniform float uPulse;       // respiración 0..1
-  uniform vec3  uLava;
-  uniform vec3  uForge;
-  uniform vec3  uPlasma;
-
-  ${NOISE}
-
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    float a = atan(p.y, p.x);
-
-    // Horizonte de eventos: negro absoluto en el centro
-    float horizon = 0.30 + uPulse * 0.012;
-    if (r < horizon) {
-      // halo fotónico justo en el borde del horizonte
-      float ring = smoothstep(horizon, horizon - 0.05, r);
-      gl_FragColor = vec4(mix(uForge, vec3(1.0), 0.35) * ring, ring * 0.9);
-      return;
-    }
-
-    // Coordenada de remolino: el disco gira, más rápido hacia dentro
-    float spin = uTime * (0.18 + 0.25 / (r + 0.2));
-    vec2 swirl = vec2(a * 2.2 + spin, r * 3.4 - uTime * 0.15);
-    float n = fbm(swirl * 1.6);
-    float n2 = fbm(swirl * 4.0 + 11.0);
-
-    // Anillo de acreción: brillante en el borde del horizonte, cae hacia afuera
-    float ringEdge = smoothstep(horizon, horizon + 0.05, r);
-    float falloff = exp(-(r - horizon) * 3.2);
-    float band = ringEdge * falloff;
-
-    // Filamentos de plasma
-    float fil = pow(max(0.0, 0.55 + n * 0.7), 2.0) * (0.6 + 0.5 * n2);
-
-    // Borde interno incandescente
-    float hot = smoothstep(horizon + 0.16, horizon + 0.01, r);
-
-    float intensity = band * fil * 0.55;
-    intensity += hot * band * 0.5;
-    intensity *= 0.5 + uPulse * 0.2;
-
-    // Rampa de color: lava (dentro) → forge → plasma (fuera)
-    vec3 col = mix(uLava, uForge, smoothstep(horizon, 0.55, r));
-    col = mix(col, uPlasma, smoothstep(0.6, 1.0, r) * 0.7);
-    col = mix(col, vec3(1.0, 0.9, 0.75), hot * 0.35); // incandescente, no blanco puro
-
-    col *= intensity;
-
-    float alpha = clamp(intensity, 0.0, 1.0);
-    gl_FragColor = vec4(col, alpha);
-  }
-`;
-
 // ── PARTÍCULAS (física de espiral en el vertex shader) ───────────────
 export const particleVertex = /* glsl */ `
   precision highp float;
@@ -143,14 +75,15 @@ export const particleVertex = /* glsl */ `
 
     // Calor: aumenta al caer hacia el centro
     vHeat = 1.0 - smoothstep(R_MIN, R_MAX * 0.55, radius);
-    vTint = aTint;
+    // Un lado del disco va frío y el otro caliente, como el aro de la marca.
+    vTint = clamp(0.5 - x / (R_MAX * 0.9) + (aTint - 0.5) * 0.35, 0.0, 1.0);
 
     // Fade en aparición y desvanecimiento
     float fadeIn = smoothstep(0.0, 0.06, life);
     float fadeOut = 1.0 - smoothstep(0.78, 0.97, life);
-    vAlpha = fadeIn * fadeOut * (1.0 - uBurst * 0.4);
+    vAlpha = fadeIn * fadeOut * (1.0 - uBurst * 0.4) * mix(0.75, 0.16, vHeat);
 
-    float size = aSize * (0.5 + vHeat * 0.9);
+    float size = aSize * 0.34;
     gl_PointSize = size * uPixelRatio * (130.0 / max(0.1, -mvPosition.z));
   }
 `;
