@@ -9,11 +9,12 @@ await page.setViewport({ width: 1200, height: 630 });
 
 const here = import.meta.dirname;
 for (const [src, out] of [
-  ["og-eficore.html", "../public/eficore-og.png"],
-  ["og-alijerik.html", "../public/alijerik-og.png"],
+  ["og-eficore.html", "../public/eficore-og.jpg"],
+  ["og-alijerik.html", "../public/alijerik-og.jpg"],
 ]) {
   await page.goto(pathToFileURL(`${here}/${src}`).href, { waitUntil: "networkidle0" });
-  await page.screenshot({ path: `${here}/${out}` });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${here}/${out}`, type: "jpeg", quality: 90 });
   console.log(out);
 }
 await browser.close();

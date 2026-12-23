@@ -26,7 +26,8 @@ Concepto: tecnología como fuerza natural que **impulsa** la dirección del clie
 Hero = agujero negro cósmico. El resto de secciones aparecen al scrollear.
 
 ## Stack
-Three.js + GSAP + Lenis + Vite (vanilla JS). Toda la física de partículas corre en GPU (shaders).
+Three.js (solo la portada) + Vite, sin más dependencias. La física de partículas corre en GPU (shaders).
+Las demás páginas son HTML y CSS; `/eficore/` suma dos módulos chicos para la bandeja y el precio.
 
 ## Cómo correr
 ```bash
@@ -694,3 +695,37 @@ la rama y `main` por separado. No se tocaron; el velo del hero está calibrado c
   sección de identidad o seguridad donde sostenga un argumento, y meterla como quinta
   carta habría engordado la rejilla — justo lo que la fórmula pide evitar. Se puso donde sí
   prueba algo: la página de Ley 81.
+
+---
+
+## Sesión del 23-dic-2026 — las diez páginas sobre el horizonte
+
+**En producción, aprobada por JC.** Para volver a la versión anterior se revierte el merge de
+`feat/rediseno-tacto` en `main` y se sube: `git revert -m 1 <merge>`.
+
+Qué cambió y por qué está en [`docs/adr/0006`](docs/adr/0006-el-horizonte-y-el-tacto.md). Lo que
+sigue abierto, en `docs/BACKLOG.md` §7.
+
+**Dónde está cada cosa**
+
+- `src/estilos/base.css`: colores por luz, movimiento y piezas comunes. Una hoja más por familia de página.
+- `parciales/`: cabecera, pie e íconos; `vite.config.js` los inserta al construir.
+- `src/eficore/demo.js` y `precio.js`: la bandeja y la calculadora.
+
+**Dos datos que estaban mal publicados y se corrigieron**
+
+- `/eficore/alternativa-panamena/` decía $150 de implementación; son $159 (ADR 0004).
+- `/eficore/` decía que Meta no cobra las respuestas del equipo; desde el 1-oct-2026 las cobra.
+
+**El $39 dice «más la tarifa de Meta»** en las dos páginas que cotizan y en sus datos estructurados.
+La tabla comparativa no lo lleva: esa tarifa la pagan todas las plataformas.
+
+**Caminos falsos**
+
+- Un disco luminoso detrás de la palabra ALIJERIK la dejaba ilegible. El aro lo dibuja el polvo.
+- `details name="faq"` cierra las demás preguntas al abrir una, y eso antes no pasaba.
+- `scripts/medir-borde-texto.mjs` marcaba 0 px en pies que estaban bien: medía la caja del contenedor.
+- El medidor de contraste marca «Eficore» en la portada: la caja de la letra pisa el ícono, la tinta no.
+
+**Medido al cerrar, en local y en la vista previa:** 52 comprobaciones de comportamiento y teclado,
+diez rutas a 1440 y 390 sin desborde, y ningún enlace, imagen, metadato ni texto legal perdido.

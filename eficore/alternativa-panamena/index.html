@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-luz="dia">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,6 @@
   <link rel="icon" href="/eficore-favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/svg+xml" href="/eficore-favicon.svg" />
   <link rel="apple-touch-icon" href="/eficore-favicon-180.png" />
-
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Alternativa panameña a Whaticket y Wati — Eficore" />
   <meta property="og:description" content="Plataforma de WhatsApp multiagente desarrollada y operada en Panamá. Supervisión, trazabilidad y factura fiscal local." />
@@ -18,509 +17,198 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    :root{
-      /* Identidad de la herramienta: los mismos valores que /eficore/ */
-      --lienzo:#E4E5E2; --panel:#FCFCFA; --tinta:#12314F; --tinta-2:#3E5A76; --azul:#1B4B7A;
-      --sobre-azul:#D3E0EE; --r:12px; --oliva-t:#55631F;
-      --sombra:0 2px 4px rgba(20,26,34,.06), 0 12px 28px rgba(20,26,34,.09);
-      --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-    }
-    body{background:var(--lienzo);color:var(--tinta);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6}
-    /* Los motivos se recortan en <main>, NO en body: overflow en body se propaga al viewport y no clipea.
-       `clip` y no `hidden` porque `hidden` fuerza overflow-y:auto. */
-    main{overflow-x:clip}
-    a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--azul);outline-offset:3px;border-radius:6px}
-    .osc-zona a:focus-visible{outline-color:var(--panel)}
-
-    /* ── Barra superior ── */
-    .top{position:sticky;top:0;z-index:20;background:rgba(252,252,250,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(18,49,79,.1)}
-    .top__in{max-width:1080px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .top .wm{font-family:var(--display);letter-spacing:.18em;font-weight:700;font-size:14px;color:var(--tinta);text-decoration:none}
-    .top .wm small{display:block;letter-spacing:.06em;font-weight:400;color:var(--tinta-2);font-size:10.5px;font-family:"Segoe UI",system-ui,sans-serif}
-    .top a.back{color:var(--azul);text-decoration:none;font-size:13px;letter-spacing:.03em;font-weight:600}
-    .top a.back:hover{text-decoration:underline}
-
-    .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
-    /* Longhand obligatorio: `.sec` y `.wrap` van en el MISMO elemento con la misma especificidad.
-       Un shorthand `padding:64px 0` anula el padding lateral y el texto queda pegado al borde en móvil. */
-    .sec{padding-top:64px;padding-bottom:64px;position:relative;isolation:isolate}
-    .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--azul);font-weight:600;margin-bottom:18px}
-    h1,h2,h3{font-family:var(--display);color:var(--tinta)}
-    h1{font-size:clamp(32px,5.2vw,56px);font-weight:800;line-height:1.06;letter-spacing:-.02em;max-width:820px}
-    h2{font-size:clamp(25px,3.6vw,38px);font-weight:700;line-height:1.14;letter-spacing:-.015em;max-width:720px;margin-bottom:18px}
-    h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
-    p{font-size:16px;color:var(--tinta-2);max-width:680px}
-    p+p{margin-top:14px}
-    .lead{margin-top:20px;font-size:clamp(16px,2vw,19px);color:var(--tinta-2);max-width:660px}
-    strong{color:var(--tinta);font-weight:600}
-    a.enlace{color:var(--azul);text-decoration:underline;text-decoration-color:rgba(27,75,122,.45);text-underline-offset:3px}
-
-    /* ── Respuesta corta: el bloque que un asistente puede citar entero ── */
-    .respuesta{
-      margin-top:38px;border-radius:var(--r);padding:32px 32px 32px 34px;max-width:780px;
-      background:var(--panel);box-shadow:var(--sombra), inset 4px 0 0 var(--azul);
-    }
-    .respuesta h2{font-size:12px;letter-spacing:.18em;color:var(--azul);font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;margin-bottom:12px}
-    .respuesta p{font-size:16.5px;color:var(--tinta)}
-
-    /* ── Captura a sangre sobre banda azul ── */
-    .shot-full{padding:0}
-    .franja{position:relative;padding:92px 0 64px;background:linear-gradient(165deg,var(--azul),var(--tinta));color:var(--panel)}
-    .shot-wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-    .shot{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:0 24px 60px rgba(8,20,36,.4)}
-    .shot-cap{max-width:1120px;margin:18px auto 0;padding:0 28px;font-size:12px;color:var(--sobre-azul);letter-spacing:.03em}
-
-    /* ── Lista con visto bueno ── */
-    .lista{margin-top:26px;max-width:680px;list-style:none}
-    .lista li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:15px;color:var(--tinta-2)}
-    .lista li .vb{margin-top:2px}
-
-    /* ── FAQ ── */
-    .faq{margin-top:34px;max-width:820px}
-    .faq details{border-radius:var(--r);padding:2px 24px;margin-bottom:10px;background:var(--panel);box-shadow:0 2px 4px rgba(20,26,34,.05)}
-    .faq summary{cursor:pointer;padding:20px 0;font-family:var(--display);font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:var(--tinta);list-style:none;display:flex;gap:14px;align-items:flex-start}
-    .faq summary::-webkit-details-marker{display:none}
-    .faq summary::before{content:"+";color:var(--azul);font-size:22px;line-height:1.05;flex:none;font-weight:400}
-    .faq details[open] summary::before{content:"\2013"}
-    .faq details p{padding:0 0 22px 28px;font-size:15px}
-
-    /* ── Llamado final: panel azul, el único con el color lleno ── */
-    .cta-fin{width:min(1024px,calc(100% - 40px));margin:24px auto 96px;padding:84px 44px;border-radius:var(--r);text-align:center;
-      background:linear-gradient(165deg,var(--azul),var(--tinta));color:var(--panel)}
-    .cta-fin h2{margin:0 auto 18px;color:var(--panel)}
-    .cta-fin p{margin-left:auto;margin-right:auto;color:var(--sobre-azul)}
-    .btns{margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-    .btn-p{display:inline-block;padding:15px 34px;border-radius:999px;background:var(--panel);color:var(--tinta);text-decoration:none;font-weight:700;letter-spacing:.03em;font-size:15px;box-shadow:0 8px 24px rgba(8,20,36,.3);transition:transform .25s, background .25s}
-    .btn-p:hover{transform:translateY(-2px);background:#fff}
-    .btn-g{display:inline-block;padding:15px 34px;border-radius:999px;color:var(--panel);text-decoration:none;font-weight:600;letter-spacing:.03em;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--panel);transition:background .25s}
-    .btn-g:hover{background:rgba(255,255,255,.12)}
-
-    /* ── Pie: la taza en su color de marca parte la línea ── */
-    footer{padding:0 20px 46px}
-    .f-divide{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:22px}
-    .f-divide::before,.f-divide::after{content:"";flex:1;height:1px;background:rgba(18,49,79,.16)}
-    .f-cup{width:44px;height:44px;flex:none;overflow:visible}
-    .f-vapor{transform-origin:bottom center;transform-box:fill-box;animation:vapor 2.8s ease-in-out infinite}
-    .f-vapor--1{opacity:.7}
-    .f-vapor--2{opacity:.5;animation-delay:1.4s;animation-duration:3.2s}
-    @keyframes vapor{0%{transform:translateY(1.6px) scaleY(.85);opacity:0}35%{opacity:.75}100%{transform:translateY(-2.6px) scaleY(1.08);opacity:0}}
-    .f-grid{max-width:1080px;margin:46px auto 0;display:grid;gap:36px;grid-template-columns:1.4fr 1fr 1fr;align-items:start}
-    .f-brand .fw{letter-spacing:.18em;font-weight:700;font-size:15px;font-family:var(--display)}
-    .f-brand p{margin-top:10px;font-size:13.5px;color:var(--tinta-2);line-height:1.6;max-width:260px}
-    .f-col h5{font-size:11px;letter-spacing:.2em;color:var(--tinta-2);font-weight:600;margin-bottom:14px}
-    .f-col a{display:block;color:var(--tinta);text-decoration:none;font-size:13.5px;padding:5px 0}
-    .f-col a:hover{color:var(--azul);text-decoration:underline}
-    .f-legal{max-width:1080px;margin:44px auto 0;padding-top:20px;box-shadow:inset 0 1px 0 rgba(18,49,79,.12);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--tinta-2);letter-spacing:.03em}
-    .f-legal .firma{font-family:var(--display);font-size:12.5px;letter-spacing:.015em}
-
-    /* ── Ecos del latte art: line-art detrás del contenido, nunca protagonista ── */
-    .motif{position:absolute;pointer-events:none;user-select:none;z-index:-1}
-    .motif--swirl{top:-60px;right:-200px;width:620px;opacity:.06}
-    .motif--heart{left:50%;top:46%;transform:translate(-50%,-50%);width:400px;opacity:.12}
-    .motif--grano{left:-140px;bottom:-40px;width:300px;opacity:.06}
-    .motif--vertido{right:-90px;top:12%;width:340px;opacity:.05}
-
-    /* ── Reveal al scroll: CSS puro, contenido VISIBLE por defecto, piso de opacidad .3 ── */
-    @media (prefers-reduced-motion: no-preference){
-      @supports (animation-timeline: view()){
-        .reveal{animation:reveal-in linear both;animation-timeline:view();animation-range:entry 4% cover 26%}
-        .reveal--lento{animation-range:entry 0% cover 40%}
-        @keyframes reveal-in{from{opacity:.3;transform:translateY(24px)}to{opacity:1;transform:none}}
-      }
-    }
-    @media (prefers-reduced-motion: reduce){
-      .f-vapor{animation:none;opacity:.6}
-      .btn-p:hover{transform:none}
-    }
-
-    /* Íconos propios, estilo «mancha de café»: mancha de color detrás, dibujo a mano alzada encima.
-       Fuente única de los colores: .m-* sobre fondo claro; con .osc, la versión clara para fondo oscuro. */
-    .ia{width:52px;height:52px;flex:none;display:block;--ink:#12314F}
-    .ia.osc{--ink:#FCFCFA}
-    .m-terra{--c:#C2410C}.m-miel{--c:#C98A12}.m-oliva{--c:#6B7A2A}.m-azul{--c:#5C8FC4}.m-cafe{--c:#7A4A2B}.m-rosa{--c:#D08A6B}
-    .osc.m-terra{--c:#E0643A}.osc.m-miel{--c:#E3A62E}.osc.m-oliva{--c:#9BAE4A}.osc.m-azul{--c:#9DBCE0}.osc.m-cafe{--c:#D2A06E}.osc.m-rosa{--c:#E8A98C}
-    .vb{width:20px;height:20px;flex:none;display:block;--c:#1B4B7A}
-    .vb--osc{--c:#F2C14E}
-    .chip .ia{width:62px;height:62px}
-
-    .cta-fin{position:relative;isolation:isolate;overflow:hidden}
-    .cta-fin .motif--heart{left:auto;right:-70px;top:auto;bottom:-80px;transform:none;width:300px;opacity:.1}
-
-    .sec--first{padding-top:84px}
-    /* Cartas: anchos alternados, no una rejilla pareja */
-    .grid{margin-top:38px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
-    .card{padding:30px 28px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra)}
-    .card:nth-child(1){grid-column:span 7}.card:nth-child(2){grid-column:span 5}
-    .card:nth-child(3){grid-column:span 5}.card:nth-child(4){grid-column:span 7}
-    .card p{font-size:14.5px}
-    .chip{display:block;margin:-6px 0 10px -8px}
-    /* Tabla */
-    .tabla-scroll{margin-top:34px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra)}
-    table{border-collapse:collapse;width:100%;min-width:660px;font-size:14.5px}
-    caption{text-align:left;font-size:12.5px;color:var(--tinta-2);padding:16px 18px 8px;letter-spacing:.02em}
-    th,td{padding:15px 18px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(18,49,79,.1)}
-    thead th{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--tinta);background:rgba(18,49,79,.06)}
-    thead th.col-nuestra{background:var(--azul);color:var(--panel)}
-    tbody th{font-weight:600;color:var(--tinta);font-size:14px}
-    td{color:var(--tinta-2)}
-    tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
-    .col-nuestra{background:rgba(27,75,122,.07)}
-    .si{color:var(--oliva-t);font-weight:600}
-    .no{color:var(--tinta-2)}
-    /* Qué incluye: lista a la izquierda, precio a la derecha */
-    .incl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:56px;align-items:start}
-    .incl h2{grid-column:1/-1}
-    .incl .lista{margin-top:6px}
-    .precio{padding:34px 32px;border-radius:var(--r);background:linear-gradient(165deg,var(--azul),var(--tinta));color:var(--panel);box-shadow:0 24px 60px rgba(8,20,36,.25)}
-    .precio .n{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:6px}
-    .precio .n b{font-family:var(--display);font-size:58px;font-weight:800;letter-spacing:-.03em;color:var(--panel);line-height:1}
-    .precio .n span{font-size:15px;color:var(--sobre-azul)}
-    .precio .det{font-size:14.5px;color:var(--sobre-azul);margin-top:14px}
-    .precio .det strong{color:var(--panel)}
-    /* Alcance: columna angosta, separada por líneas, sin paneles */
-    .lista--alcance{margin-top:20px;max-width:780px}
-    .lista--alcance li{padding:20px 0;box-shadow:inset 0 1px 0 rgba(18,49,79,.14)}
-    .lista--alcance li .vb{width:18px;height:18px;margin-top:5px;--c:#C2410C}
-    .lista--alcance li span strong{display:block;margin-bottom:2px}
-    /* Ley 81: bloque desfasado */
-    .desfase{display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center;margin-top:44px}
-    .desfase--invertido{grid-template-columns:.85fr 1.15fr}
-    .desfase img{width:100%;height:auto;border-radius:var(--r);box-shadow:var(--sombra)}
-    .desfase p{max-width:none}
-    .aviso{margin-top:32px;display:flex;gap:18px;align-items:center;max-width:780px;padding:22px 26px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra), inset 4px 0 0 #C98A12}
-    .aviso .ia{width:58px;height:58px}
-    .aviso p{font-size:14.5px}
-    .cta-fin{padding-top:84px;padding-bottom:84px}
-    @media (max-width:860px){
-      .grid{grid-template-columns:1fr}
-      .card:nth-child(n){grid-column:auto}
-      .desfase,.desfase--invertido{grid-template-columns:1fr;gap:28px}
-      .incl{grid-template-columns:minmax(0,1fr)}
-      .incl .precio{margin-top:26px}
-    }
-    @media (max-width:760px){.sec--first{padding-top:52px}.precio{padding:26px 22px}.cta-fin{padding-top:60px;padding-bottom:60px}}
-
-    @media (max-width:860px){
-      .motif--swirl{width:400px;right:-150px}
-      .motif--heart{width:280px}
-      .motif--grano{width:200px;left:-90px}
-      .motif--vertido{display:none}
-      .franja{padding:64px 0 48px}
-      .shot-wrap,.shot-cap{padding-left:20px;padding-right:20px}
-    }
-    @media (max-width:760px){
-      .top__in,.wrap{padding-left:20px;padding-right:20px}
-      .sec{padding-top:48px;padding-bottom:48px}
-      .respuesta{padding:26px 22px 26px 24px}
-      .cta-fin{padding:60px 22px;margin-bottom:64px}
-      .f-grid{grid-template-columns:1fr;gap:28px}
-      .f-legal{justify-content:center;text-align:center}
-    }
-    /* Captura en pantallas angostas: recorte del hilo, a un tamaño que se lee */
-    @media (max-width:600px){
-      .shot-wrap{height:276px;overflow:hidden;padding:0}
-      .shot{width:1000px;max-width:none;margin:-66px 0 0 -300px;border-radius:0;box-shadow:none}
-    }
-  </style>
+  <meta name="theme-color" content="#E4E5E2" />
+  <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fuentes/hanken.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/src/estilos/base.css" />
+  <link rel="stylesheet" href="/src/estilos/contenido.css" />
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="f-mancha" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="f-pulso" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter><symbol id="a-bandeja" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M51.4 26.9 Q52.6 32.4 50.0 42.2 Q47.4 51.9 42.2 55.6 Q36.9 59.2 25.8 56.4 Q14.6 53.6 9.7 47.3 Q4.8 40.9 7.4 32.6 Q10.0 24.2 12.6 19.0 Q15.2 13.8 25.5 14.5 Q35.8 15.3 43.1 18.4 Q50.3 21.4 51.4 26.9 Z" fill="var(--c)" opacity=".92"/><path d="M50.4 28.9 Q54.0 37.4 52.2 40.1 Q50.4 42.7 40.8 48.1 Q31.2 53.6 25.6 51.6 Q20.0 49.6 14.6 42.9 Q9.2 36.1 10.9 31.9 Q12.6 27.7 18.8 21.5 Q25.0 15.2 28.5 14.7 Q32.0 14.2 39.4 17.3 Q46.8 20.4 50.4 28.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 L17 17 Q18 13 22 13 L42 13 Q46 13 47 17 L54 39" stroke-width="3.3"/><path d="M10 40 L17 17 Q18 13 22 13 L42 13 Q46 13 47 17 L54 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M9 39 L25 39 Q27 39 28 42 Q30 47 33 47 Q36 47 38 42 Q39 39 41 39 L55 39" stroke-width="3.3"/><path d="M9 39 L25 39 Q27 39 28 42 Q30 47 33 47 Q36 47 38 42 Q39 39 41 39 L55 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M10 41 L10 51 Q10 55 14 55 L50 55 Q54 55 54 51 L54 43" stroke-width="3.3"/><path d="M10 41 L10 51 Q10 55 14 55 L50 55 Q54 55 54 51 L54 43" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-persona" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.2 27.3 Q61.6 36.2 58.0 39.7 Q54.3 43.2 45.8 49.9 Q37.4 56.6 30.3 54.3 Q23.3 52.0 17.9 44.1 Q12.5 36.1 11.7 31.6 Q10.9 27.0 16.3 18.1 Q21.6 9.1 29.7 10.8 Q37.8 12.6 44.3 15.5 Q50.8 18.4 56.2 27.3 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 27.1 Q52.6 31.7 50.9 38.1 Q49.3 44.5 41.8 47.9 Q34.3 51.3 26.2 49.5 Q18.2 47.6 14.4 42.0 Q10.6 36.4 11.7 30.7 Q12.7 25.0 16.9 20.0 Q21.1 15.1 30.5 15.2 Q39.9 15.2 44.1 18.9 Q48.4 22.6 50.5 27.1 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 12 C25 12 21 17 21 23 C21 29 26 34 32 34 C38 34 43 29 43 23 C43 18 39 12.5 33 12" stroke-width="3.3"/><path d="M32 12 C25 12 21 17 21 23 C21 29 26 34 32 34 C38 34 43 29 43 23 C43 18 39 12.5 33 12" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M12 54 C12 43 20 38 32 38 C44 38 52 43 52 54" stroke-width="3.3"/><path d="M12 54 C12 43 20 38 32 38 C44 38 52 43 52 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-ojo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M53.4 21.2 Q56.4 30.5 53.7 41.3 Q50.9 52.1 46.6 54.3 Q42.3 56.6 33.6 55.3 Q24.9 54.1 19.2 48.3 Q13.6 42.5 13.6 31.5 Q13.5 20.4 18.0 17.0 Q22.6 13.7 29.4 11.1 Q36.3 8.5 43.4 10.2 Q50.4 11.9 53.4 21.2 Z" fill="var(--c)" opacity=".92"/><path d="M51.9 30.6 Q54.5 37.1 50.5 43.5 Q46.5 49.9 39.7 50.8 Q32.9 51.7 29.7 51.2 Q26.6 50.8 21.5 46.5 Q16.3 42.2 15.2 34.0 Q14.0 25.7 18.9 20.3 Q23.8 14.9 30.5 15.0 Q37.2 15.2 43.2 19.6 Q49.2 24.0 51.9 30.6 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32 C16 18 26 14 33 14 C42 14 52 20 58 32" stroke-width="3.3"/><path d="M6 32 C16 18 26 14 33 14 C42 14 52 20 58 32" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M7 33 C16 46 25 50 32 50 C41 50 51 45 57 33" stroke-width="3.3"/><path d="M7 33 C16 46 25 50 32 50 C41 50 51 45 57 33" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 24 C27 24 24 28 24 32 C24 37 28 41 33 41 C38 41 41 37 41 32 C41 27 37 24.5 33 24" stroke-width="3.3"/><path d="M32 24 C27 24 24 28 24 32 C24 37 28 41 33 41 C38 41 41 37 41 32 C41 27 37 24.5 33 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-campana" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M51.9 22.2 Q56.0 30.1 56.5 38.1 Q57.0 46.1 45.7 53.6 Q34.5 61.1 29.0 60.6 Q23.6 60.0 15.0 53.8 Q6.3 47.7 6.6 36.5 Q7.0 25.3 12.4 21.4 Q17.9 17.4 25.1 14.0 Q32.2 10.6 40.1 12.4 Q47.9 14.2 51.9 22.2 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 26.4 Q54.0 35.1 50.1 39.7 Q46.3 44.3 43.3 48.8 Q40.3 53.3 32.5 52.9 Q24.7 52.5 19.1 44.1 Q13.6 35.7 13.0 28.8 Q12.4 22.0 19.0 17.0 Q25.6 11.9 31.9 13.2 Q38.2 14.5 42.6 16.1 Q47.0 17.7 50.5 26.4 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 9 C27 9 24 12 24 15 C17 18 15 25 15 33 L15 40 L9 47 L55 47 L49 40 L49 33 C49 25 46 18 40 15 C40 12 37 9 33 9" stroke-width="3.3"/><path d="M32 9 C27 9 24 12 24 15 C17 18 15 25 15 33 L15 40 L9 47 L55 47 L49 40 L49 33 C49 25 46 18 40 15 C40 12 37 9 33 9" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M25 52 C27 57 37 57 39 52" stroke-width="3.3"/><path d="M25 52 C27 57 37 57 39 52" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-megafono" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M55.5 26.1 Q57.6 29.6 53.5 40.4 Q49.5 51.2 44.7 53.7 Q39.9 56.3 29.6 53.3 Q19.4 50.4 14.6 44.2 Q9.8 38.0 10.2 33.1 Q10.5 28.2 18.0 17.3 Q25.5 6.4 32.9 6.7 Q40.2 7.1 46.8 14.8 Q53.5 22.6 55.5 26.1 Z" fill="var(--c)" opacity=".92"/><path d="M49.4 28.9 Q51.1 34.3 49.7 40.1 Q48.3 45.8 40.6 50.3 Q32.9 54.8 27.7 51.9 Q22.4 48.9 18.2 44.3 Q14.0 39.7 13.4 32.2 Q12.8 24.7 17.4 20.2 Q22.0 15.6 30.1 15.2 Q38.1 14.8 42.9 19.2 Q47.6 23.5 49.4 28.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26 L10 40 L21 40 L45 52 L45 14 L21 26 L10 26" stroke-width="3.3"/><path d="M10 26 L10 40 L21 40 L45 52 L45 14 L21 26 L10 26" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M22 41 L26 55 L33 55 L30 44" stroke-width="3.3"/><path d="M22 41 L26 55 L33 55 L30 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M50 23 C55 28 55 36 50 41" stroke-width="3.3"/><path d="M50 23 C55 28 55 36 50 41" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M54 17 C62 26 62 38 54 47" stroke-width="3.3"/><path d="M54 17 C62 26 62 38 54 47" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-barras" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.2 24.0 Q57.7 29.4 53.9 37.3 Q50.2 45.2 41.8 50.6 Q33.5 56.0 28.2 56.8 Q22.9 57.5 13.1 47.8 Q3.4 38.1 6.0 29.1 Q8.7 20.1 16.9 17.1 Q25.0 14.1 32.0 12.1 Q39.0 10.0 46.8 14.3 Q54.7 18.5 56.2 24.0 Z" fill="var(--c)" opacity=".92"/><path d="M50.5 24.9 Q50.7 28.9 49.7 35.1 Q48.8 41.4 43.9 45.3 Q38.9 49.2 29.1 50.2 Q19.3 51.3 17.3 46.5 Q15.2 41.7 12.9 35.3 Q10.6 28.9 15.0 23.2 Q19.4 17.5 29.9 16.4 Q40.4 15.3 45.4 18.1 Q50.3 20.9 50.5 24.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54 L10 37 L22 36 L22 54" stroke-width="3.3"/><path d="M10 54 L10 37 L22 36 L22 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M27 54 L27 22 L39 23 L39 54" stroke-width="3.3"/><path d="M27 54 L27 22 L39 23 L39 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M44 54 L44 11 L55 11 L56 54" stroke-width="3.3"/><path d="M44 54 L44 11 L55 11 L56 54" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M5 57 L59 57" stroke-width="3.3"/><path d="M5 57 L59 57" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-escudo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M52.5 25.9 Q53.9 28.0 52.2 40.5 Q50.5 53.0 45.9 55.4 Q41.3 57.8 30.9 54.1 Q20.5 50.5 14.7 47.3 Q8.9 44.2 9.6 36.6 Q10.3 28.9 13.2 20.9 Q16.0 12.9 26.3 11.3 Q36.6 9.8 43.8 16.8 Q51.0 23.8 52.5 25.9 Z" fill="var(--c)" opacity=".92"/><path d="M49.4 25.8 Q52.0 32.2 50.4 36.4 Q48.7 40.6 42.4 45.5 Q36.1 50.4 29.6 51.7 Q23.2 53.1 16.7 45.2 Q10.2 37.4 10.3 31.8 Q10.3 26.3 17.9 19.5 Q25.5 12.7 31.5 13.2 Q37.4 13.6 42.0 16.5 Q46.7 19.5 49.4 25.8 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 9 C38 13 45 15 52 15 C52 33 47 47 32 56 C17 47 12 33 12 15 C19 15 26 13 31 9" stroke-width="3.3"/><path d="M32 9 C38 13 45 15 52 15 C52 33 47 47 32 56 C17 47 12 33 12 15 C19 15 26 13 31 9" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M23 32 L30 39 L42 25" stroke-width="3.3"/><path d="M23 32 L30 39 L42 25" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-billetera" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M56.5 26.3 Q58.7 33.8 54.6 42.0 Q50.5 50.2 42.1 54.8 Q33.7 59.3 23.6 56.6 Q13.5 53.8 11.2 47.7 Q8.9 41.7 8.4 29.9 Q7.9 18.2 13.9 17.2 Q19.9 16.1 27.3 11.4 Q34.7 6.7 44.5 12.8 Q54.3 18.8 56.5 26.3 Z" fill="var(--c)" opacity=".92"/><path d="M51.4 29.9 Q53.9 37.8 51.3 40.2 Q48.8 42.7 40.6 46.8 Q32.5 50.9 24.7 49.8 Q17.0 48.8 13.9 43.8 Q10.8 38.8 11.7 32.4 Q12.7 26.0 18.8 20.1 Q24.9 14.1 32.0 14.8 Q39.0 15.6 44.0 18.8 Q49.0 22.0 51.4 29.9 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M9 24 Q9 18 15 18 L49 18 Q55 18 55 24 L55 47 Q55 53 49 53 L15 53 Q9 53 9 47 L9 24" stroke-width="3.3"/><path d="M9 24 Q9 18 15 18 L49 18 Q55 18 55 24 L55 47 Q55 53 49 53 L15 53 Q9 53 9 47 L9 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M15 18 L40 10 Q43 9 44 12 L45 18" stroke-width="3.3"/><path d="M15 18 L40 10 Q43 9 44 12 L45 18" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M55 31 L44 31 Q39 31 39 36 Q39 41 44 41 L55 41" stroke-width="3.3"/><path d="M55 31 L44 31 Q39 31 39 36 Q39 41 44 41 L55 41" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-audifonos" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M50.4 24.1 Q54.4 32.7 51.6 42.4 Q48.8 52.0 43.5 53.9 Q38.3 55.8 27.8 51.6 Q17.2 47.4 11.6 45.3 Q6.0 43.2 7.8 36.5 Q9.6 29.7 14.9 22.4 Q20.1 15.0 29.6 10.6 Q39.1 6.2 42.7 10.9 Q46.4 15.6 50.4 24.1 Z" fill="var(--c)" opacity=".92"/><path d="M51.9 29.4 Q53.5 37.6 50.9 39.9 Q48.4 42.1 41.2 46.2 Q34.1 50.3 26.3 49.5 Q18.5 48.7 15.9 42.8 Q13.4 37.0 12.0 32.3 Q10.7 27.6 18.2 20.7 Q25.8 13.9 31.3 13.2 Q36.9 12.4 43.6 16.9 Q50.3 21.3 51.9 29.4 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M12 38 L12 32 C12 20 20 11 32 11 C44 11 52 20 52 32 L52 38" stroke-width="3.3"/><path d="M12 38 L12 32 C12 20 20 11 32 11 C44 11 52 20 52 32 L52 38" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M12 36 Q12 33 15 33 L21 33 L21 51 L15 51 Q12 51 12 48 Z" stroke-width="3.3"/><path d="M12 36 Q12 33 15 33 L21 33 L21 51 L15 51 Q12 51 12 48 Z" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M52 36 Q52 33 49 33 L43 33 L43 51 L49 51 Q52 51 52 48 Z" stroke-width="3.3"/><path d="M52 36 Q52 33 49 33 L43 33 L43 51 L49 51 Q52 51 52 48 Z" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-globo" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M54.3 23.3 Q57.6 25.9 55.9 35.1 Q54.1 44.2 46.6 48.0 Q39.1 51.9 28.6 51.8 Q18.0 51.8 14.0 43.7 Q9.9 35.5 12.0 28.2 Q14.1 20.8 18.2 15.8 Q22.3 10.7 31.5 9.3 Q40.7 8.0 45.9 14.4 Q51.1 20.7 54.3 23.3 Z" fill="var(--c)" opacity=".92"/><path d="M48.4 27.7 Q52.5 37.1 49.0 42.4 Q45.5 47.7 38.6 50.9 Q31.8 54.1 25.0 52.3 Q18.3 50.4 15.6 43.3 Q12.8 36.1 13.8 30.5 Q14.7 25.0 15.8 20.7 Q16.8 16.4 28.1 16.6 Q39.3 16.8 41.7 17.5 Q44.2 18.3 48.4 27.7 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M10 32 L55 32" stroke-width="3.3"/><path d="M10 32 L55 32" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 8 C23 18 23 46 32 56 C41 46 41 18 32 8" stroke-width="3.3"/><path d="M32 8 C23 18 23 46 32 56 C41 46 41 18 32 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M13 20 Q32 25 52 20" stroke-width="3.3"/><path d="M13 20 Q32 25 52 20" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M13 44 Q32 39 52 44" stroke-width="3.3"/><path d="M13 44 Q32 39 52 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-alerta" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M55.5 30.4 Q56.4 39.4 54.1 42.1 Q51.9 44.9 45.2 51.4 Q38.6 58.0 32.2 56.7 Q25.8 55.3 19.1 48.7 Q12.4 42.0 12.5 37.0 Q12.6 31.9 14.5 24.1 Q16.5 16.2 27.3 12.6 Q38.1 9.0 46.4 15.2 Q54.7 21.5 55.5 30.4 Z" fill="var(--c)" opacity=".92"/><path d="M49.5 28.2 Q52.3 34.9 50.7 41.5 Q49.0 48.0 41.0 51.5 Q32.9 54.9 26.1 52.1 Q19.3 49.4 16.2 43.0 Q13.0 36.6 11.5 33.4 Q10.1 30.3 16.5 22.9 Q23.0 15.5 29.5 14.8 Q36.0 14.2 41.3 17.8 Q46.6 21.4 49.5 28.2 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10 L57 53 L7 53 L31 10" stroke-width="3.3"/><path d="M32 10 L57 53 L7 53 L31 10" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 25 L32 39" stroke-width="3.3"/><path d="M32 25 L32 39" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 45 L32 46" stroke-width="3.3"/><path d="M32 45 L32 46" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-info" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M52.3 25.9 Q54.0 29.7 53.3 36.9 Q52.6 44.1 45.2 47.1 Q37.8 50.1 30.3 53.3 Q22.8 56.4 16.0 45.5 Q9.2 34.6 9.3 27.8 Q9.4 21.0 12.2 15.0 Q15.0 9.0 26.0 10.7 Q37.0 12.5 43.8 17.3 Q50.6 22.0 52.3 25.9 Z" fill="var(--c)" opacity=".92"/><path d="M51.0 26.8 Q52.6 34.4 50.9 37.8 Q49.3 41.2 41.2 47.5 Q33.0 53.9 28.1 53.3 Q23.2 52.8 17.7 44.7 Q12.3 36.6 12.7 31.8 Q13.1 26.9 15.6 21.4 Q18.2 15.8 28.9 14.8 Q39.7 13.7 44.6 16.5 Q49.5 19.2 51.0 26.8 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 28 L32 44" stroke-width="3.3"/><path d="M32 28 L32 44" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M32 19 L32 20" stroke-width="3.3"/><path d="M32 19 L32 20" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-ok" viewBox="0 0 64 64"><g filter="url(#f-mancha)"><path d="M54.5 28.5 Q61.8 37.8 55.7 43.8 Q49.6 49.9 42.2 53.1 Q34.9 56.4 26.9 53.3 Q18.8 50.2 13.1 44.4 Q7.4 38.6 9.5 30.8 Q11.7 23.0 17.4 16.5 Q23.1 10.1 27.6 11.4 Q32.0 12.8 39.6 16.0 Q47.3 19.3 54.5 28.5 Z" fill="var(--c)" opacity=".92"/><path d="M52.5 27.5 Q54.6 33.8 51.5 40.8 Q48.5 47.8 40.2 51.0 Q31.8 54.2 28.0 52.9 Q24.1 51.6 18.5 45.8 Q13.0 39.9 12.1 32.7 Q11.2 25.5 16.6 20.9 Q21.9 16.3 28.7 15.5 Q35.4 14.8 43.0 18.0 Q50.5 21.2 52.5 27.5 Z" fill="none" stroke="#2a1608" stroke-width="1.6" opacity=".22"/></g><g filter="url(#f-pulso)" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="3.3"/><path d="M32 8 C19 8 9 18 9 32 C9 46 19 56 32 56 C46 56 56 46 56 32 C56 19 46 9 33 8" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/><path d="M21 33 L29 41 L44 24" stroke-width="3.3"/><path d="M21 33 L29 41 L44 24" stroke-width="1.5" opacity=".6" transform="translate(.8 .6)"/></g></symbol><symbol id="a-visto" viewBox="0 0 64 64"><g filter="url(#f-pulso)" fill="none" stroke="var(--c)" stroke-linecap="round" stroke-linejoin="round"><path d="M11 34 L25 48 L53 14" stroke-width="7"/><path d="M11 34 L25 48 L53 14" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/></g></symbol><symbol id="a-flecha" viewBox="0 0 64 64"><g filter="url(#f-pulso)" fill="none" stroke="var(--c)" stroke-linecap="round" stroke-linejoin="round"><path d="M10 32 L50 32" stroke-width="7"/><path d="M10 32 L50 32" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/><path d="M36 18 L52 32 L36 46" stroke-width="7"/><path d="M36 18 L52 32 L36 46" stroke-width="3" opacity=".55" transform="translate(1.2 .9)"/></g></symbol></defs></svg>
-
-  <header class="top">
-    <div class="top__in">
-      <a class="wm" href="/eficore/">EFICORE<small>por Alijerik</small></a>
-      <a class="back" href="/eficore/">Ver la plataforma &rarr;</a>
-    </div>
-  </header>
+  <!-- parcial: iconos -->
+  <!-- parcial: cabecera-dia -->
 
   <main>
-    <section class="wrap sec sec--first">
-      <!-- Humito de la marca: vetas de vapor subiendo, cada una con su carácter -->
-      <svg class="motif motif--swirl" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width="1.3" stroke-linecap="round">
-        <path d="M210 560 C 186 480, 238 430, 214 350 C 192 280, 240 220, 222 150 C 212 110, 226 80, 220 48" opacity=".55"/>
-        <path d="M310 585 C 340 500, 282 440, 316 355 C 344 285, 296 225, 322 150 C 334 112, 320 78, 328 30" opacity=".8"/>
-        <path d="M415 555 C 396 490, 442 435, 420 365 C 402 305, 446 250, 428 185 C 419 152, 432 118, 425 88" opacity=".4"/>
-      </svg>
-      <div class="eyebrow">COMPARATIVA</div>
+    <section class="apertura ancho">
       <h1>Alternativa panameña a Whaticket y Wati</h1>
-      <p class="lead">Casi todas las plataformas de WhatsApp multiagente que se usan en Panamá son extranjeras, adaptadas por integradores locales. Eficore no: se diseñó, se construyó y se opera en Panamá.</p>
-
+      <p class="bajada">Casi todas las plataformas de WhatsApp multiagente que se usan en Panamá son extranjeras, adaptadas por integradores locales. Eficore no: se diseñó, se construyó y se opera en Panamá.</p>
       <div class="respuesta">
-        <h2>RESPUESTA CORTA</h2>
-        <p><strong>Eficore</strong> es una plataforma de WhatsApp multiagente desarrollada y operada en Panamá por Alijerik. Es una alternativa local a Whaticket, Wati, Respond.io y ManyContacts para empresas que necesitan <strong>bandeja compartida con supervisión y trazabilidad</strong>, factura fiscal panameña y tratamiento de datos alineado a la <strong>Ley 81 de 2019</strong>. Cuesta <strong>$39 al mes e incluye 5 usuarios</strong>, más <strong>$150 únicos</strong> de implementación con capacitación presencial.</p>
+        <h2>Respuesta corta</h2>
+        <p><strong>Eficore</strong> es una plataforma de WhatsApp multiagente desarrollada y operada en Panamá por Alijerik. Es una alternativa local a Whaticket, Wati, Respond.io y ManyContacts para empresas que necesitan <strong>bandeja compartida con supervisión y trazabilidad</strong>, factura fiscal panameña y tratamiento de datos alineado a la <strong>Ley 81 de 2019</strong>. Cuesta <strong>$39 al mes, más la tarifa de Meta, e incluye 5 usuarios</strong>. Se suman <strong>$159 únicos</strong> de implementación con capacitación presencial.</p>
       </div>
     </section>
 
-    <!-- Sangrado completo: la bandeja real se sale de la grilla -->
-    <section class="franja shot-full">
-      <div class="shot-wrap reveal reveal--lento">
-        <img class="shot" src="/eficore-bandeja-escritorio.jpg" width="1440" height="900" loading="lazy" decoding="async"
-             alt="Bandeja compartida de Eficore: lista de conversaciones con estado y responsable, hilo con el historial de la conversación y una nota interna, y panel del cliente a la derecha." />
-      </div>
-      <p class="shot-cap">Captura real de la plataforma. Datos de demostración: el tenant, los números y los contactos son ficticios.</p>
+    <section class="muestra">
+      <figure class="captura llega">
+        <button type="button" popovertarget="foto-bandeja">
+          <img src="/eficore-bandeja-escritorio.jpg" width="1440" height="900" loading="lazy" decoding="async"
+               alt="Bandeja compartida de Eficore: lista de conversaciones con estado y responsable, hilo con el historial de la conversación y una nota interna, y panel del cliente a la derecha." />
+          <span class="captura__lupa">Ampliar</span>
+        </button>
+        <figcaption class="nota">Captura real de la plataforma. Datos de demostración: el tenant, los números y los contactos son ficticios.</figcaption>
+      </figure>
     </section>
 
-    <section class="wrap sec">
-      <!-- Grano de café: dos trazos, uno la veta -->
-      <svg class="motif motif--grano" viewBox="0 0 120 160" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width="1.1" stroke-linecap="round">
-        <ellipse cx="60" cy="80" rx="42" ry="66" transform="rotate(-18 60 80)"/>
-        <path d="M60 18 C 44 52, 76 108, 60 142" opacity=".8"/>
-      </svg>
-      <h2 class="reveal">Por qué se busca una alternativa local</h2>
-      <p>Las plataformas internacionales funcionan bien. El problema aparece en cuatro puntos concretos que no dependen del software, sino de dónde está el proveedor.</p>
-
-      <div class="grid reveal">
-        <article class="card">
-          <div class="chip"><svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-escudo"/></svg></div>
-          <h3>Responsabilidad sobre los datos</h3>
-          <p>La Ley 81 responsabiliza a la empresa panameña por los datos personales que trata, aunque el software sea de otro país. Con un proveedor local se puede firmar un acuerdo de tratamiento de datos y responder a la ANTAI sin intermediarios.</p>
-        </article>
-        <article class="card">
-          <div class="chip"><svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-billetera"/></svg></div>
-          <h3>Factura fiscal panameña</h3>
-          <p>Contratar afuera complica el registro del gasto y la retención. Eficore factura en Panamá, en dólares, con la documentación fiscal que la contabilidad local ya sabe procesar.</p>
-        </article>
-        <article class="card">
-          <div class="chip"><svg class="ia m-oliva" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-audifonos"/></svg></div>
-          <h3>Soporte en tu horario</h3>
-          <p>Cuando la bandeja falla un lunes a las 8 de la mañana, importa que el proveedor esté despierto y en el mismo huso horario. Y que hable español panameño, no un español de manual.</p>
-        </article>
-        <article class="card">
-          <div class="chip"><svg class="ia m-cafe" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-globo"/></svg></div>
-          <h3>Implementación presencial</h3>
-          <p>Sentarse con las recepcionistas el primer día y capacitarlas en persona cambia la adopción. Un proveedor a cinco husos horarios de distancia manda un enlace de Zoom.</p>
-        </article>
+    <section class="motivos">
+      <div class="motivos__in ancho">
+        <h2>Por qué se busca una alternativa local</h2>
+        <p class="bajada">Las plataformas internacionales funcionan bien. El problema aparece en cuatro puntos concretos que no dependen del software, sino de dónde está el proveedor.</p>
+        <ul>
+          <li><svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-escudo"/></svg>
+            <h3>Responsabilidad sobre los datos</h3>
+            <p>La Ley 81 responsabiliza a la empresa panameña por los datos personales que trata, aunque el software sea de otro país. Con un proveedor local se puede firmar un acuerdo de tratamiento de datos y responder a la ANTAI sin intermediarios.</p></li>
+          <li><svg class="ia m-terra" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-billetera"/></svg>
+            <h3>Factura fiscal panameña</h3>
+            <p>Contratar afuera complica el registro del gasto y la retención. Eficore factura en Panamá, en dólares, con la documentación fiscal que la contabilidad local ya sabe procesar.</p></li>
+          <li><svg class="ia m-oliva" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-audifonos"/></svg>
+            <h3>Soporte en tu horario</h3>
+            <p>Cuando la bandeja falla un lunes a las 8 de la mañana, importa que el proveedor esté despierto y en el mismo huso horario. Y que hable español panameño, no un español de manual.</p></li>
+          <li><svg class="ia m-cafe" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-globo"/></svg>
+            <h3>Implementación presencial</h3>
+            <p>Sentarse con las recepcionistas el primer día y capacitarlas en persona cambia la adopción. Un proveedor a cinco husos horarios de distancia manda un enlace de Zoom.</p></li>
+        </ul>
       </div>
     </section>
 
-    <section class="wrap sec">
-      <h2 class="reveal">Comparativa honesta</h2>
+    <section class="comparar ancho">
+      <h2>Comparativa honesta</h2>
       <p>Eficore no gana en todo. Estas son las diferencias reales frente a las opciones más usadas en Panamá.</p>
-
-      <div class="tabla-scroll reveal">
+      <div class="tabla" tabindex="0" role="region" aria-label="Tabla comparativa">
         <table>
           <caption>Comparativa de plataformas de WhatsApp multiagente disponibles en Panamá &middot; julio 2026</caption>
           <thead>
-            <tr>
-              <th scope="col">&nbsp;</th>
-              <th scope="col" class="col-nuestra">Eficore</th>
-              <th scope="col">Plataformas internacionales</th>
-              <th scope="col">Integradores locales</th>
-            </tr>
+            <tr><th scope="col">&nbsp;</th><th scope="col" class="propia">Eficore</th><th scope="col">Plataformas internacionales</th><th scope="col">Integradores locales</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">Origen del proveedor</th>
-              <td class="col-nuestra"><span class="si">Panamá</span></td>
-              <td>Fuera de la región</td>
-              <td>Panamá, sobre software de terceros</td>
-            </tr>
-            <tr>
-              <th scope="row">Precio público</th>
-              <td class="col-nuestra"><span class="si">$39/mes, 5 usuarios</span></td>
-              <td>Publicado, por usuario</td>
-              <td class="no">Cotización a medida</td>
-            </tr>
-            <tr>
-              <th scope="row">Implementación</th>
-              <td class="col-nuestra"><span class="si">$150, presencial</span></td>
-              <td>Sin cargo, pero autoservicio</td>
-              <td class="no">Frecuente, $200 a $1,000</td>
-            </tr>
-            <tr>
-              <th scope="row">Factura fiscal panameña</th>
-              <td class="col-nuestra"><span class="si">Sí</span></td>
-              <td class="no">No</td>
-              <td><span class="si">Sí</span></td>
-            </tr>
-            <tr>
-              <th scope="row">Acuerdo de tratamiento de datos bajo Ley 81</th>
-              <td class="col-nuestra"><span class="si">Sí, con contraparte local</span></td>
-              <td class="no">Sujeto a su jurisdicción</td>
-              <td>Depende del contrato</td>
-            </tr>
-            <tr>
-              <th scope="row">Supervisión y trazabilidad</th>
-              <td class="col-nuestra"><span class="si">Núcleo del producto</span></td>
-              <td>Disponible, según plan</td>
-              <td>Depende del software base</td>
-            </tr>
-            <tr>
-              <th scope="row">API oficial de WhatsApp Business</th>
-              <td class="col-nuestra"><span class="si">Sí</span></td>
-              <td><span class="si">Sí</span></td>
-              <td>Variable</td>
-            </tr>
-            <tr>
-              <th scope="row">Integración con expediente clínico (EMR/HIS)</th>
-              <td class="col-nuestra no">No; convive con él</td>
-              <td>Algunas</td>
-              <td>A medida, con costo</td>
-            </tr>
-            <tr>
-              <th scope="row">Catálogo de integraciones</th>
-              <td class="col-nuestra no">Acotado</td>
-              <td><span class="si">Amplio</span></td>
-              <td>A medida</td>
-            </tr>
+            <tr><th scope="row">Origen del proveedor</th><td class="propia">Panamá</td><td>Fuera de la región</td><td>Panamá, sobre software de terceros</td></tr>
+            <tr><th scope="row">Precio público</th><td class="propia">$39/mes, 5 usuarios</td><td>Publicado, por usuario</td><td>Cotización a medida</td></tr>
+            <tr><th scope="row">Implementación</th><td class="propia">$159, presencial</td><td>Sin cargo, pero autoservicio</td><td>Frecuente, $200 a $1,000</td></tr>
+            <tr><th scope="row">Factura fiscal panameña</th><td class="propia">Sí</td><td>No</td><td>Sí</td></tr>
+            <tr><th scope="row">Acuerdo de tratamiento de datos bajo Ley 81</th><td class="propia">Sí, con contraparte local</td><td>Sujeto a su jurisdicción</td><td>Depende del contrato</td></tr>
+            <tr><th scope="row">Supervisión y trazabilidad</th><td class="propia">Núcleo del producto</td><td>Disponible, según plan</td><td>Depende del software base</td></tr>
+            <tr><th scope="row">API oficial de WhatsApp Business</th><td class="propia">Sí</td><td>Sí</td><td>Variable</td></tr>
+            <tr><th scope="row">Integración con expediente clínico (EMR/HIS)</th><td class="propia">No; convive con él</td><td>Algunas</td><td>A medida, con costo</td></tr>
+            <tr><th scope="row">Catálogo de integraciones</th><td class="propia">Acotado</td><td>Amplio</td><td>A medida</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="wrap sec incl">
-      <h2>Qué incluye Eficore</h2>
-      <ul class="lista">
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Bandeja compartida con todos tus números de WhatsApp</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Conversaciones asignadas, con historial completo por agente</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Supervisión de la operación en vivo</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Notas internas y menciones dentro del hilo</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Plantillas de WhatsApp para respuestas y avisos</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Notificaciones en la computadora y el celular</li>
-        <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg>Se instala como aplicación en escritorio y celular</li>
-      </ul>
-
-      <div class="precio">
-        <div class="n"><b>$39</b><span>al mes &middot; incluye 5 usuarios</span></div>
-        <p class="det">Implementación con capacitación presencial: <strong>$150, pago único</strong>. Vamos a tu oficina a configurar el número y a capacitar al equipo — no es un enlace de videollamada. La competencia local cobra entre $200 y $1,000 por lo mismo.</p>
-        <p class="det">Add-on de campañas masivas: <strong>$56 al mes</strong> más la tarifa de Meta por plantilla, cobrada a costo. Los precios están publicados a propósito: si un proveedor no publica precio, la cotización depende de cómo te vea.</p>
+    <section class="incluye ancho">
+      <div>
+        <h2>Qué incluye Eficore</h2>
+        <ul class="lista">
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Bandeja compartida con todos tus números de WhatsApp</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Conversaciones asignadas, con historial completo por agente</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Supervisión de la operación en vivo</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Notas internas y menciones dentro del hilo</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Plantillas de WhatsApp para respuestas y avisos</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Notificaciones en la computadora y el celular</span></li>
+          <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-visto"/></svg><span>Se instala como aplicación en escritorio y celular</span></li>
+        </ul>
+      </div>
+      <div class="incluye__precio">
+        <p class="cifra"><strong>$39</strong> <span>al mes, más la tarifa de Meta &middot; incluye 5 usuarios</span></p>
+        <p>Implementación con capacitación presencial: <strong>$159, pago único</strong>. Vamos a tu oficina a configurar el número y a capacitar al equipo: no es un enlace de videollamada. La competencia local cobra entre $200 y $1,000 por lo mismo.</p>
+        <p>Add-on de campañas masivas: <strong>$56 al mes</strong> más la tarifa de Meta por plantilla, cobrada a costo. Los precios están publicados a propósito: si un proveedor no publica precio, la cotización depende de cómo te vea.</p>
       </div>
     </section>
 
-    <section class="wrap sec sec--alcance">
+    <section class="alcance ancho">
       <h2>Hasta dónde llega Eficore</h2>
-      <p>El alcance es deliberado. Eficore resuelve la conversación con el cliente y deja el resto a los sistemas que ya usas.</p>
-      <ul class="lista lista--alcance">
+      <p class="bajada">El alcance es deliberado. Eficore resuelve la conversación con el cliente y deja el resto a los sistemas que ya usas.</p>
+      <ul class="lista">
         <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-flecha"/></svg><span><strong>Convive con tu sistema clínico, no lo reemplaza.</strong> La conversación vive en Eficore; el expediente sigue en tu HIS. Hoy son dos sistemas separados, y para muchas clínicas esa separación es justo lo que quieren.</span></li>
         <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-flecha"/></svg><span><strong>No es un CRM.</strong> Si ya tienes uno, Eficore no compite con él ni te obliga a migrar nada.</span></li>
         <li><svg class="vb" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-flecha"/></svg><span><strong>Integraciones: las que se usan.</strong> No pagas por un catálogo de doscientos conectores que nunca vas a abrir.</span></li>
       </ul>
-      <p style="margin-top:22px">Si tu operación necesita que WhatsApp escriba directamente en el expediente clínico, dilo en la primera conversación. Es la pregunta que más rápido define si Eficore encaja, y preferimos resolverla antes de que firmes.</p>
+      <p>Si tu operación necesita que WhatsApp escriba directamente en el expediente clínico, dilo en la primera conversación. Es la pregunta que más rápido define si Eficore encaja, y preferimos resolverla antes de que firmes.</p>
     </section>
 
-    <section class="wrap sec">
-      <!-- Vertido: el chorro que dibuja el corazón -->
-      <svg class="motif motif--vertido" viewBox="0 0 200 300" aria-hidden="true" fill="none" stroke="#1B4B7A" stroke-width="1.2" stroke-linecap="round">
-        <path d="M96 8 C 92 70, 108 120, 100 178" opacity=".7"/>
-        <path d="M100 178 C 74 200, 68 232, 100 246 C 132 232, 126 200, 100 178 Z" opacity=".85"/>
-      </svg>
-      <h2 class="reveal">WhatsApp y la Ley 81</h2>
-      <p>La Ley 81 de 2019 y su reglamento aplican a cualquier empresa panameña que trate datos personales, incluidas las de salud. Si tu equipo atiende clientes o pacientes por WhatsApp, ese canal es tratamiento de datos: necesita finalidad clara, control de acceso, trazabilidad y una política de retención.</p>
-
-      <div class="desfase desfase--invertido reveal">
-        <img src="/eficore-campana-nueva.jpg" width="1200" height="974" loading="lazy" decoding="async"
-             alt="Formulario de nueva campaña en Eficore con la plantilla recordatorio_cita elegida y sus variables llenas, la audiencia «Todos los contactos (sin opt-out)» y una vista previa del mensaje; advierte que el costo de WhatsApp de Meta corre por cuenta del cliente." />
-        <div>
-          <h3>El consentimiento no es una casilla escondida</h3>
-          <p>Cuando envías una campaña, Eficore excluye automáticamente a quien pidió no recibir mensajes — no es una opción que se pueda desmarcar. Y te dice de frente que el costo de Meta corre por tu cuenta, en vez de esconderlo en la factura.</p>
+    <section class="ley horizonte" data-luz="noche">
+      <div class="horizonte__suelo"></div>
+      <div class="ley__in ancho">
+        <div class="ley__texto">
+          <h2>WhatsApp y la Ley 81</h2>
+          <p class="bajada">La Ley 81 de 2019 y su reglamento aplican a cualquier empresa panameña que trate datos personales, incluidas las de salud. Si tu equipo atiende clientes o pacientes por WhatsApp, ese canal es tratamiento de datos: necesita finalidad clara, control de acceso, trazabilidad y una política de retención.</p>
+          <p class="ley__guia"><a class="enlace" href="/eficore/ley-81/">Cómo cumplirla en una clínica, paso a paso</a></p>
         </div>
+        <figure class="captura llega">
+        <button type="button" popovertarget="foto-campana">
+          <img src="/eficore-campana-nueva.jpg" width="1200" height="974" loading="lazy" decoding="async"
+               alt="Formulario de nueva campaña en Eficore con la plantilla recordatorio_cita elegida y sus variables llenas, la audiencia «Todos los contactos (sin opt-out)» y una vista previa del mensaje; advierte que el costo de WhatsApp de Meta corre por cuenta del cliente." />
+          <span class="captura__lupa">Ampliar</span>
+        </button>
+        <figcaption class="nota">Captura real de la plataforma. Datos de demostración.</figcaption>
+      </figure>
+        <div class="ley__baja">
+          <h3>El consentimiento no es una casilla escondida</h3>
+          <p>Cuando envías una campaña, Eficore excluye automáticamente a quien pidió no recibir mensajes: no es una opción que se pueda desmarcar. Y te dice de frente que el costo de Meta corre por tu cuenta, en vez de esconderlo en la factura.</p>
+        </div>
+        <div class="aviso">
+          <svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-alerta"/></svg>
+          <p>La ANTAI ya sancionó a una clínica en Panamá con una multa de <strong>B/.8,000</strong> por publicar imágenes de una paciente sin un consentimiento válido. El riesgo de manejar datos de pacientes sin control no es teórico.</p>
+        </div>
+        <p class="ley__fin">Eficore no convierte a nadie en cumplidor por instalarlo: el cumplimiento es de la empresa. Lo que aporta es la infraestructura que la ley espera: accesos por rol, registro de quién respondió qué y cuándo, historial que no vive en el celular personal de un empleado, y una <a href="/privacidad/" class="enlace">política de privacidad publicada</a> con nuestro rol de encargado del tratamiento por escrito.</p>
       </div>
-
-      <div class="aviso">
-        <svg class="ia m-miel" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-alerta"/></svg>
-        <p>La ANTAI ya sancionó a una clínica en Panamá con una multa de <strong>B/.8,000</strong> por publicar imágenes de una paciente sin un consentimiento válido. El riesgo de manejar datos de pacientes sin control no es teórico.</p>
-      </div>
-
-      <p style="margin-top:26px">Eficore no convierte a nadie en cumplidor por instalarlo: el cumplimiento es de la empresa. Lo que aporta es la infraestructura que la ley espera — accesos por rol, registro de quién respondió qué y cuándo, historial que no vive en el celular personal de un empleado, y una <a href="/privacidad/" class="enlace">política de privacidad publicada</a> con nuestro rol de encargado del tratamiento por escrito.</p>
     </section>
 
-    <section class="wrap sec">
+    <section class="preguntas ancho">
       <h2>Preguntas frecuentes</h2>
       <div class="faq">
-        <details>
-          <summary>¿Existe una alternativa 100% panameña a Whaticket o Wati?</summary>
-          <p>Sí. Eficore es una plataforma de WhatsApp multiagente diseñada, construida y operada en Panamá por Alijerik. La mayoría de las otras opciones que se ofrecen en el país son plataformas extranjeras implementadas por integradores locales, lo cual es distinto: el software y la responsabilidad contractual siguen estando afuera.</p>
-        </details>
-        <details>
-          <summary>¿Cuánto cuesta Eficore?</summary>
-          <p>$39 al mes, e incluye 5 usuarios. La implementación con capacitación presencial cuesta $150, en un pago único; la competencia local cobra entre $200 y $1,000 por lo mismo. Usuarios adicionales se agregan sueltos o en paquetes de cinco. El add-on de campañas masivas cuesta $56 al mes más la tarifa que cobra Meta por plantilla enviada, que se traslada a costo sin margen.</p>
-        </details>
-        <details>
-          <summary>¿Usa la API oficial de WhatsApp Business?</summary>
-          <p>Sí. Eficore opera sobre la WhatsApp Business Platform oficial de Meta, no sobre automatizaciones de WhatsApp Web. Para una empresa que maneja datos de clientes o pacientes, esa diferencia importa: las soluciones no oficiales pueden bloquear el número y no ofrecen garantías de continuidad.</p>
-        </details>
-        <details>
-          <summary>¿Sirve para una clínica o consultorio?</summary>
-          <p>Sí. Es uno de los usos más frecuentes: varias recepcionistas atendiendo el mismo número, con un supervisor que ve toda la operación y un historial auditable que no queda en teléfonos personales. Eficore convive con el expediente clínico en lugar de reemplazarlo: la conversación queda en Eficore y el expediente en tu sistema clínico.</p>
-        </details>
-        <details>
-          <summary>¿En qué sectores se usa hoy?</summary>
-          <p>Salud, diseño y construcción, y seguros. Son operaciones distintas con el mismo problema de fondo: varias personas respondiendo un mismo WhatsApp sin que nadie pueda ver el conjunto.</p>
-        </details>
-        <details>
-          <summary>¿Cómo ayuda con la Ley 81?</summary>
-          <p>Aporta accesos por rol, registro de quién respondió cada conversación, historial centralizado fuera de los celulares del personal, política de retención y una política de privacidad publicada donde Alijerik declara su rol de encargado del tratamiento. El cumplimiento sigue siendo responsabilidad de la empresa; Eficore aporta la infraestructura y firma el acuerdo de tratamiento de datos como contraparte panameña.</p>
-        </details>
-        <details>
-          <summary>¿Se puede migrar desde Whaticket o Wati?</summary>
-          <p>Sí. La migración consiste en trasladar el número de WhatsApp Business a la cuenta de Eficore y cargar los contactos. El historial de conversaciones de la plataforma anterior no se transfiere, porque esos datos viven en el proveedor saliente; conviene exportarlo antes de cancelar.</p>
-        </details>
-        <details>
-          <summary>¿Emite factura fiscal panameña?</summary>
-          <p>Sí. Alijerik es una empresa panameña y factura en Panamá, en dólares, con la documentación fiscal correspondiente. Contratar software directamente en el exterior suele complicar el registro contable del gasto.</p>
-        </details>
+          <details>
+            <summary>¿Existe una alternativa 100% panameña a Whaticket o Wati?</summary>
+            <p>Sí. Eficore es una plataforma de WhatsApp multiagente diseñada, construida y operada en Panamá por Alijerik. La mayoría de las otras opciones que se ofrecen en el país son plataformas extranjeras implementadas por integradores locales, lo cual es distinto: el software y la responsabilidad contractual siguen estando afuera.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto cuesta Eficore?</summary>
+            <p>$39 al mes, más la tarifa de Meta, e incluye 5 usuarios. La implementación con capacitación presencial cuesta $159, en un pago único; la competencia local cobra entre $200 y $1,000 por lo mismo. Usuarios adicionales se agregan sueltos o en paquetes de cinco. El add-on de campañas masivas cuesta $56 al mes más la tarifa que cobra Meta por plantilla enviada, que se traslada a costo sin margen.</p>
+          </details>
+          <details>
+            <summary>¿Usa la API oficial de WhatsApp Business?</summary>
+            <p>Sí. Eficore opera sobre la WhatsApp Business Platform oficial de Meta, no sobre automatizaciones de WhatsApp Web. Para una empresa que maneja datos de clientes o pacientes, esa diferencia importa: las soluciones no oficiales pueden bloquear el número y no ofrecen garantías de continuidad.</p>
+          </details>
+          <details>
+            <summary>¿Sirve para una clínica o consultorio?</summary>
+            <p>Sí. Es uno de los usos más frecuentes: varias recepcionistas atendiendo el mismo número, con un supervisor que ve toda la operación y un historial auditable que no queda en teléfonos personales. Eficore convive con el expediente clínico en lugar de reemplazarlo: la conversación queda en Eficore y el expediente en tu sistema clínico.</p>
+          </details>
+          <details>
+            <summary>¿En qué sectores se usa hoy?</summary>
+            <p>Salud, diseño y construcción, y seguros. Son operaciones distintas con el mismo problema de fondo: varias personas respondiendo un mismo WhatsApp sin que nadie pueda ver el conjunto.</p>
+          </details>
+          <details>
+            <summary>¿Cómo ayuda con la Ley 81?</summary>
+            <p>Aporta accesos por rol, registro de quién respondió cada conversación, historial centralizado fuera de los celulares del personal, política de retención y una política de privacidad publicada donde Alijerik declara su rol de encargado del tratamiento. El cumplimiento sigue siendo responsabilidad de la empresa; Eficore aporta la infraestructura y firma el acuerdo de tratamiento de datos como contraparte panameña.</p>
+          </details>
+          <details>
+            <summary>¿Se puede migrar desde Whaticket o Wati?</summary>
+            <p>Sí. La migración consiste en trasladar el número de WhatsApp Business a la cuenta de Eficore y cargar los contactos. El historial de conversaciones de la plataforma anterior no se transfiere, porque esos datos viven en el proveedor saliente; conviene exportarlo antes de cancelar.</p>
+          </details>
+          <details>
+            <summary>¿Emite factura fiscal panameña?</summary>
+            <p>Sí. Alijerik es una empresa panameña y factura en Panamá, en dólares, con la documentación fiscal correspondiente. Contratar software directamente en el exterior suele complicar el registro contable del gasto.</p>
+          </details>
       </div>
     </section>
 
-    <section class="wrap cta-fin">
-      <!-- Eco del corazón de la marca, en una sola línea -->
-      <svg class="motif motif--heart" viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round">
-        <path d="M24 12.2 C 23 10.6, 20.6 10.2, 19.2 11.7 C 17.6 13.4, 18.8 15.2, 24 17.8 C 29.2 15.2, 30.4 13.4, 28.8 11.7 C 27.4 10.2, 25 10.6, 24 12.2 Z" transform="translate(0 8) scale(1.35) translate(-8 -6)"/>
-      </svg>
-      <h2 class="reveal">¿Vale la pena para tu operación?</h2>
-      <p>La forma rápida de saberlo es mirar cómo trabaja tu equipo hoy: cuántas personas responden el mismo número, quién puede ver el conjunto y qué pasa cuando alguien se va de la empresa con el celular en la mano.</p>
+    <section class="cierre ancho">
+      <h2>¿Vale la pena para tu operación?</h2>
+      <p class="bajada">La forma rápida de saberlo es mirar cómo trabaja tu equipo hoy: cuántas personas responden el mismo número, quién puede ver el conjunto y qué pasa cuando alguien se va de la empresa con el celular en la mano.</p>
       <div class="btns">
-        <a class="btn-p" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20ver%20Eficore%20como%20alternativa%20local" target="_blank" rel="noopener">Hablar por WhatsApp</a>
-        <a class="btn-g" href="mailto:contacto@alijerik.com?subject=Eficore%20—%20alternativa%20panameña">Escribir por correo</a>
+        <a class="btn" href="https://wa.me/50760933039?text=Hola%2C%20quiero%20ver%20Eficore%20como%20alternativa%20local" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+        <a class="btn btn--suave" href="mailto:contacto@alijerik.com?subject=Eficore%20—%20alternativa%20panameña">Escribir por correo</a>
       </div>
     </section>
-
-    <footer>
-      <div class="f-divide">
-        <svg class="f-cup" viewBox="0 0 48 52" aria-hidden="true">
-          <g fill="none" stroke="#C2410C" stroke-width="1.4" stroke-linecap="round">
-            <path class="f-vapor f-vapor--1" d="M18 8 c -1.5 -2.5, 1.5 -4.5, 0 -7"/>
-            <path class="f-vapor f-vapor--2" d="M27 9 c 1.5 -2.5, -1.5 -4.5, 0 -7"/>
-          </g>
-          <path d="M7 20 C 7.5 33, 14 46, 24 46 C 34 46, 40.5 33, 41 20 Z" fill="#C2410C" stroke="#C2410C" stroke-width="1.2"/>
-          <path d="M40 22 c 6.5 0.5, 6.5 12, -0.5 13" fill="none" stroke="#C2410C" stroke-width="1.4"/>
-          <ellipse cx="24" cy="20" rx="17" ry="7" fill="#8A2D08"/>
-          <path d="M24 18.2 C 23 16.6, 20.6 16.2, 19.2 17.7 C 17.6 19.4, 18.8 21.2, 24 23.8 C 29.2 21.2, 30.4 19.4, 28.8 17.7 C 27.4 16.2, 25 16.6, 24 18.2 Z" fill="#FCFCFA"/>
-        </svg>
-      </div>
-
-      <div class="f-grid">
-        <div class="f-brand">
-          <div class="fw">EFICORE</div>
-          <p>La plataforma de WhatsApp para equipos. Diseñada, construida y operada por Alijerik en Panamá.</p>
-        </div>
-        <div class="f-col">
-          <h5>PRODUCTO</h5>
-          <a href="/eficore/">Ver la plataforma</a>
-          <a href="https://eficore.alijerik.com" target="_blank" rel="noopener">Entrar a la plataforma</a>
-          <a href="/eficore/ley-81/">Ley 81 y WhatsApp en clínicas</a>
-          <a href="/eficore/#precios">Precios</a>
-          <a href="/">Conocer Alijerik</a>
-        </div>
-        <div class="f-col">
-          <h5>LEGAL</h5>
-          <a href="/privacidad/">Privacidad</a>
-          <a href="/condiciones/">Condiciones del servicio</a>
-          <a href="/eliminacion-de-datos/">Eliminación de datos</a>
-        </div>
-      </div>
-
-      <div class="f-legal">
-        <span>&copy; 2026 Alijerik &middot; Ciudad de Panamá, Panamá</span>
-        <span class="firma">Un producto servido con calma.</span>
-      </div>
-    </footer>
   </main>
+
+  <!-- parcial: pie-dia -->
+  <div class="visor" id="foto-bandeja" popover>
+    <button class="visor__cerrar" type="button" popovertarget="foto-bandeja" popovertargetaction="hide">Cerrar</button>
+    <img src="/eficore-bandeja-escritorio.jpg" width="1440" height="900" loading="lazy" alt="Bandeja de Eficore, ampliada." />
+  </div>
+  <div class="visor" id="foto-campana" popover>
+    <button class="visor__cerrar" type="button" popovertarget="foto-campana" popovertargetaction="hide">Cerrar</button>
+    <img src="/eficore-campana-nueva.jpg" width="1200" height="974" loading="lazy" alt="Nueva campaña en Eficore, ampliada." />
+  </div>
 
   <script type="application/ld+json">
   {
@@ -538,7 +226,7 @@
           "@type": "Offer",
           "price": "39",
           "priceCurrency": "USD",
-          "description": "Plan base mensual, incluye 5 usuarios. Implementación con capacitación presencial: $150 en pago único.",
+          "description": "Plan base mensual, más la tarifa de Meta, incluye 5 usuarios. Implementación con capacitación presencial: $159 en pago único.",
           "availability": "https://schema.org/InStock"
         },
         "author": {
@@ -564,7 +252,7 @@
           {
             "@type": "Question",
             "name": "¿Cuánto cuesta Eficore?",
-            "acceptedAnswer": { "@type": "Answer", "text": "$39 al mes e incluye 5 usuarios. La implementación con capacitación presencial cuesta $150 en un pago único; la competencia local cobra entre $200 y $1,000 por lo mismo. Usuarios adicionales se agregan sueltos o en paquetes de cinco. El add-on de campañas masivas cuesta $56 al mes más la tarifa de Meta por plantilla, trasladada a costo." }
+            "acceptedAnswer": { "@type": "Answer", "text": "$39 al mes, más la tarifa de Meta, e incluye 5 usuarios. La implementación con capacitación presencial cuesta $159 en un pago único; la competencia local cobra entre $200 y $1,000 por lo mismo. Usuarios adicionales se agregan sueltos o en paquetes de cinco. El add-on de campañas masivas cuesta $56 al mes más la tarifa de Meta por plantilla, trasladada a costo." }
           },
           {
             "@type": "Question",

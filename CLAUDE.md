@@ -25,7 +25,7 @@ La idea central, para que nadie la pierda:
 > nada — los íconos son el síntoma, la métrica uniforme es la causa.
 
 Los seis movimientos: romper la métrica · prueba real por encima de ilustración ·
-lenguaje propietario derivado de una sola idea (latte art) en vez de librería ·
+lenguaje propietario derivado de una sola idea (el horizonte) en vez de librería ·
 honestidad específica sin autogoles · movimiento que nunca esconde contenido ·
 restricciones técnicas que protegen el AEO.
 
@@ -33,23 +33,30 @@ restricciones técnicas que protegen el AEO.
 Te catalogan como plantilla, no te diferencian. Phosphor duotone se queda **solo** para
 listas funcionales, que es la convención del producto.
 
-**Antes de dar una página por terminada**, correr el checklist de 11 puntos del final de
+**Antes de dar una página por terminada**, correr el checklist del final de
 `docs/LENGUAJE-VISUAL.md`. Incluye las dos trampas que ya costaron tiempo:
 `overflow-x` en `body` no recorta (va en `main`, con `clip`), y el reveal al scroll
 nunca arranca en `opacity: 0`.
 
 ### Excepción de alcance
 
-Las páginas con **secuencia de hero** (`/` y `/eficore/`) ya tienen algo más distintivo
-que esta fórmula: la animación en canvas y la taza. Ahí la receta se aplica **solo a las
-secciones de contenido debajo del hero**. Cambiar una animación propia por una receta
-repetible sería un retroceso.
+La portada (`/`) tiene un fondo propio en WebGL: ahí la receta se aplica **solo a las
+secciones de contenido debajo del hero**. Cambiarlo por una receta repetible sería un
+retroceso.
+
+### Movimiento
+
+Toda interacción sigue el skill `tacto`. Los valores de duración y de curva viven en
+`src/estilos/base.css`; ningún otro número en el código.
+Veredictos en [`docs/adr/0006`](docs/adr/0006-el-horizonte-y-el-tacto.md).
 
 ---
 
 ## 2. Un push a `main` DESPLIEGA A PRODUCCIÓN
 
-Cloudflare Pages construye desde `main` automáticamente. No hay ambiente intermedio.
+Cloudflare Pages construye desde `main` automáticamente. Cada rama que se sube tiene su vista
+previa en `https://<rama-con-guiones>.alijerik.pages.dev`, que los buscadores no indexan: ahí
+se prueba y ahí revisa JC.
 
 - **Trabajar siempre en rama.** `feat/<tema>`.
 - **Construir y verificar antes de mergear**: `npm run build` y `npx vite preview`, y
@@ -102,9 +109,10 @@ Son el activo anti-IA más fuerte que hay, y por eso mismo el más delicado.
 
 ## 5. Identidad
 
-La paleta cappuccino, Bricolage Grotesque para títulos, los íconos Phosphor duotone y
-los motivos de latte art son la identidad del producto — no se rediseñan sin decisión
-explícita de JC.
+El horizonte (Alijerik de noche, Eficore de día), Bricolage Grotesque para títulos, Orbitron
+solo para la palabra ALIJERIK y los íconos propios «mancha de café» son la identidad del
+sitio — no se rediseñan sin decisión explícita de JC. La taza es el logo de Eficore, no un
+motivo decorativo.
 
 Especificaciones del producto: `eficore/docs/design/REFERENCIAS.md` en el repo de Eficore.
 Composición y ritmo: `docs/LENGUAJE-VISUAL.md` aquí.

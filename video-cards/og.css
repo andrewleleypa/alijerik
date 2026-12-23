@@ -1,0 +1,11 @@
+@font-face{font-family:"Bricolage Grotesque";src:url("../public/fuentes/bricolage.woff2");font-weight:400 800}
+@font-face{font-family:"Hanken Grotesk";src:url("../public/fuentes/hanken.woff2");font-weight:400 700}
+@font-face{font-family:"Orbitron Alijerik";src:url("../public/fuentes/orbitron-alijerik.woff2");font-weight:900}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:"Hanken Grotesk",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+/* El borde entre la noche de Alijerik y el día de Eficore. */
+.arco,.arco::before{position:absolute;border-radius:50%;background:linear-gradient(90deg,transparent 4%,#18E3FF 26%,#FFF 52%,#FF6A3D 78%,transparent 96%)}
+.arco{left:-300px;right:-300px;height:900px}
+.arco::before{content:"";inset:-14px 0 0;filter:blur(24px);opacity:.7}
+.arco i{position:absolute;inset:4px 0 0;border-radius:50%}

@@ -34,7 +34,6 @@ exactamente la confianza que la captura venía a construir.
 |---|---|---|
 | Las **4 capturas** | **El agente**, con una condición | El login de Eficore es OTP al correo de JC: **JC hace UN login** en el navegador que maneje el agente, y de ahí en adelante la sesión persiste y el agente navega y captura solo. |
 | El **video** `public/eficore-demo.mp4` | **JC** | Es metraje de grabación de pantalla. El agente no puede grabarlo. |
-| Los **177 frames** de `dist/eficore-seq/` | **El agente** | Se re-ensamblan del video con `ffmpeg` según [`video-cards/ENSAMBLE.md`](../video-cards/ENSAMBLE.md). Depende de que JC grabe primero. |
 | Tarjetas y rótulos (`video-cards/render.mjs`) | **El agente** | Son HTML renderizado con Chrome headless. No necesita login. |
 
 ### 🔴 De dónde se captura — regla dura, no negociable
@@ -516,3 +515,20 @@ de los pasos 2 y 4 no es negociable.
 menores del raíz (`~all` → `-all`, `sp=` explícito, `v=spf1 -all` en `mfa`) están
 evaluados y descartados por ahora en la tabla de [`DMARC.md` §4](DMARC.md) — no volver a
 abrirlos sin leer esa tabla primero.
+
+---
+
+## 7. Pendientes del rediseño de diciembre de 2026
+
+Salieron del cambio de [`adr/0006`](adr/0006-el-horizonte-y-el-tacto.md). Los tres pendientes técnicos
+de noviembre quedaron resueltos ahí: la imagen para compartir, el contraste del encabezado de
+`/eficore/` y el texto de 11 px de la portada.
+
+- **Archivos publicados que ninguna página usa:** `eficore-demo.mp4`, `eficore-demo-poster.jpg` y las
+  seis `eficore-shot-*.jpg`. Las seis son las del punto 0: si se borran, ese punto se cierra.
+- **Cabeceras de seguridad.** `alijerik.com` no manda `Content-Security-Policy`,
+  `Strict-Transport-Security` ni protección contra marcos ajenos. Sin recursos de terceros la política
+  es corta y cabe en `public/_headers`. Al ponerla se comprueba que los rastreadores de Meta sigan
+  recibiendo 200.
+- **Enviar las direcciones a Google Search Console** (CLAUDE.md, sección 3). Las rutas no cambian: es
+  solo para que Google vuelva a leerlas pronto. Lo hace JC.

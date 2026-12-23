@@ -10,8 +10,6 @@
     "start": "serve dist -l $PORT"
   },
   "dependencies": {
-    "gsap": "^3.12.5",
-    "lenis": "^1.1.13",
     "serve": "^14.2.6",
     "three": "^0.160.0"
   },

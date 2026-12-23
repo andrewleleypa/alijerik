@@ -1,0 +1,22 @@
+/* Documentos legales: texto corrido con su índice al lado */
+.legal{--max:1080px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:0 clamp(40px,7vw,96px);padding-block:clamp(36px,5vw,72px) clamp(24px,4vw,56px)}
+.legal header{grid-column:2;margin-bottom:36px}
+.legal h1{font-size:clamp(2.3rem,1.4rem + 3.4vw,4rem)}
+.legal header .nota{margin-top:16px;font-size:1rem}
+.legal__indice{grid-column:1;grid-row:2;align-self:start;position:sticky;top:104px;font-size:.94rem;line-height:1.4}
+.legal__indice ol{list-style:none;padding:0}
+.legal__indice a{display:block;padding:6px 0;color:var(--tinta-2);text-decoration:none;transition:color var(--dur-fast) var(--ease-out)}
+.legal__indice a:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:.3em}
+.legal article{grid-column:2;max-width:43em}
+.legal article a:not(.enlace){color:var(--acento);text-underline-offset:.2em}
+.legal h2{font-size:1.5rem;letter-spacing:-.015em;margin:2.1em 0 .5em}
+.legal article ul,.legal article ol{padding-left:1.25em}
+.legal li + li{margin-top:.7em}
+.legal__caja{margin-top:26px;padding:22px 24px;border-radius:var(--radio);background:var(--panel)}
+.legal__firma{margin-top:56px;padding-top:22px;border-top:1px solid var(--linea)}
+@media (max-width:860px){
+  .legal{grid-template-columns:minmax(0,1fr)}
+  .legal header,.legal article{grid-column:1}
+  .legal__indice{grid-row:auto;position:static;margin-bottom:36px;padding:14px 20px;border-radius:var(--radio);background:var(--panel)}
+  .legal__indice a{padding:9px 0}
+}
