@@ -530,5 +530,3 @@ de noviembre quedaron resueltos ahí: la imagen para compartir, el contraste del
   `Strict-Transport-Security` ni protección contra marcos ajenos. Sin recursos de terceros la política
   es corta y cabe en `public/_headers`. Al ponerla se comprueba que los rastreadores de Meta sigan
   recibiendo 200.
-- **Enviar las direcciones a Google Search Console** (CLAUDE.md, sección 3). Las rutas no cambian: es
-  solo para que Google vuelva a leerlas pronto. Lo hace JC.

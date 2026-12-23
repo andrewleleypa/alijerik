@@ -100,6 +100,18 @@ intacto, cero downtime. No re-agregar ni borrar el domain en Railway.
 
 ---
 
+## Email Address Obfuscation va apagado
+
+Cloudflare lo enciende solo al crear la cuenta y cambia cada correo por `[email protected]` en el HTML.
+Quien lee sin JavaScript, como los asistentes de IA, no ve cómo contactar a Alijerik. Se apaga en
+Security → Settings → Client-side abuse. La vista previa no lo muestra: solo actúa en `alijerik.com`.
+
+Para comprobarlo, esto tiene que dar 0:
+
+    curl -s https://alijerik.com/privacidad/ | grep -c email-protection
+
+---
+
 ## Costo
 
 Plan **Free** cubre lo de hoy: DDoS ilimitado, CDN, SSL, Pages, DNS, ~5 reglas WAF custom,

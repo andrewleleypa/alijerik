@@ -729,3 +729,8 @@ La tabla comparativa no lo lleva: esa tarifa la pagan todas las plataformas.
 
 **Medido al cerrar, en local y en la vista previa:** 52 comprobaciones de comportamiento y teclado,
 diez rutas a 1440 y 390 sin desborde, y ningún enlace, imagen, metadato ni texto legal perdido.
+
+**Después de publicar,** JC apagó el ofuscador de correos de Cloudflare (`docs/DEPLOY-CLOUDFLARE.md`),
+envió el mapa del sitio a Search Console y pidió la relectura de `/`, `/eficore/` y
+`/eficore/alternativa-panamena/`. En producción, diez de las 52 pruebas marcan un recurso de
+terceros: es el medidor de visitas que agrega Cloudflare, no el sitio.
