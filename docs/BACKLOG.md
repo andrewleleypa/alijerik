@@ -524,14 +524,11 @@ Salieron del cambio de [`adr/0006`](adr/0006-el-horizonte-y-el-tacto.md). Los tr
 de noviembre quedaron resueltos ahí: la imagen para compartir, el contraste del encabezado de
 `/eficore/` y el texto de 11 px de la portada.
 
-- **La mensualidad y la tarifa de Meta.** Desde el 1 de octubre de 2026 Meta cobra también las
-  respuestas del equipo. La página lo dice junto a los precios; falta que JC decida si el $39 lleva
-  al lado «más la tarifa de Meta».
 - **Archivos publicados que ninguna página usa:** `eficore-demo.mp4`, `eficore-demo-poster.jpg` y las
   seis `eficore-shot-*.jpg`. Las seis son las del punto 0: si se borran, ese punto se cierra.
 - **Cabeceras de seguridad.** `alijerik.com` no manda `Content-Security-Policy`,
   `Strict-Transport-Security` ni protección contra marcos ajenos. Sin recursos de terceros la política
   es corta y cabe en `public/_headers`. Al ponerla se comprueba que los rastreadores de Meta sigan
   recibiendo 200.
-- **Al publicar, enviar las direcciones a Google Search Console** (CLAUDE.md, sección 3). Las rutas no
-  cambian: es solo para que Google vuelva a leerlas pronto. Lo hace JC.
+- **Enviar las direcciones a Google Search Console** (CLAUDE.md, sección 3). Las rutas no cambian: es
+  solo para que Google vuelva a leerlas pronto. Lo hace JC.

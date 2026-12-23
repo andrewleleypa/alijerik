@@ -700,8 +700,8 @@ la rama y `main` por separado. No se tocaron; el velo del hero está calibrado c
 
 ## Sesión del 23-dic-2026 — las diez páginas sobre el horizonte
 
-**En la rama `feat/rediseno-tacto`. No está en producción: falta que JC la revise.**
-Vista previa: https://feat-rediseno-tacto.alijerik.pages.dev/
+**En producción, aprobada por JC.** Para volver a la versión anterior se revierte el merge de
+`feat/rediseno-tacto` en `main` y se sube: `git revert -m 1 <merge>`.
 
 Qué cambió y por qué está en [`docs/adr/0006`](docs/adr/0006-el-horizonte-y-el-tacto.md). Lo que
 sigue abierto, en `docs/BACKLOG.md` §7.
@@ -716,6 +716,9 @@ sigue abierto, en `docs/BACKLOG.md` §7.
 
 - `/eficore/alternativa-panamena/` decía $150 de implementación; son $159 (ADR 0004).
 - `/eficore/` decía que Meta no cobra las respuestas del equipo; desde el 1-oct-2026 las cobra.
+
+**El $39 dice «más la tarifa de Meta»** en las dos páginas que cotizan y en sus datos estructurados.
+La tabla comparativa no lo lleva: esa tarifa la pagan todas las plataformas.
 
 **Caminos falsos**
 

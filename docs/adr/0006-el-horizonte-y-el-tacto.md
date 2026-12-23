@@ -1,6 +1,6 @@
 # 0006 — El horizonte reemplaza al café, y el movimiento sale de siete valores
 
-- **Estado:** decidido por JC el 2026-12-23; en la rama `feat/rediseno-tacto`, pendiente de su revisión para publicar
+- **Estado:** aceptado por JC el 2026-12-23, en producción
 - **Decide:** JC (quitar la animación del café y rediseñar todo) · **Documenta:** agente de la sesión
 
 ## Contexto
