@@ -2,7 +2,7 @@
  * Mide el borde IZQUIERDO REAL del texto a 390px, con `Range` y no con la caja.
  * `getBoundingClientRect()` de un elemento incluye su propio padding: un pie de
  * foto con padding-left:20px reporta left:0 aunque su texto empiece en 20.
-  * Uso: MSYS_NO_PATHCONV=1 node scripts/medir-borde-texto.mjs /ruta/ [/ruta/...]
+ * Uso: MSYS_NO_PATHCONV=1 node scripts/medir-borde-texto.mjs /ruta/ [/ruta/...]
  * (el MSYS_NO_PATHCONV es obligatorio en Git Bash: sin el, convierte /ruta/ en
  * una ruta de Windows y puppeteer falla con "Cannot navigate to invalid URL")
  */
@@ -22,19 +22,18 @@ for (const ruta of rutas) {
   await pag.goto(BASE + ruta, { waitUntil: "networkidle2" });
 
   const r = await pag.evaluate(() => {
-    const sel = "p,h1,h2,h3,li,td,th,summary,code,.eyebrow,.frase,.pie,.veredicto";
     let peor = { x: Infinity, txt: "", tag: "" };
-    for (const el of document.querySelectorAll(sel)) {
-      if (!el.textContent.trim()) continue;
-      if (el.closest("svg")) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const nodos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (nodos.nextNode()) {
+      const nodo = nodos.currentNode, el = nodo.parentElement;
+      if (!nodo.data.trim() || el.closest("svg") || !el.checkVisibility({ visibilityProperty: true })) continue;
       const rg = document.createRange();
-      rg.selectNodeContents(el);
+      rg.selectNodeContents(nodo);
       const caja = rg.getBoundingClientRect();
-      if (caja.width === 0 || caja.height === 0) continue;
+      /* Los rótulos solo para lector de pantalla miden 1 px. */
+      if (caja.width <= 1 || el.getBoundingClientRect().width <= 1) continue;
       if (caja.left < peor.x) {
-        peor = { x: Math.round(caja.left * 10) / 10, txt: el.textContent.trim().slice(0, 46), tag: el.tagName.toLowerCase() };
+        peor = { x: Math.round(caja.left * 10) / 10, txt: nodo.data.trim().slice(0, 46), tag: el.tagName.toLowerCase() };
       }
     }
     return peor;
