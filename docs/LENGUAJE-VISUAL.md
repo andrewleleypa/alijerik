@@ -54,17 +54,14 @@ anti-IA disponible y es gratis: ninguna IA puede fabricar tu interfaz real.
 Storyset, Humaaans y los packs de íconos 3D son la firma visual de "plantilla
 de startup"; un comprador que vio cien landings las reconoce al instante.
 
-Lo que sí funciona: **derivar todo de una sola idea**. Aquí, el latte art.
+Lo que sí funciona: **derivar todo de una sola idea**. Aquí, el horizonte
+([ADR 0006](adr/0006-el-horizonte-y-el-tacto.md)): Alijerik vive de noche, Eficore de día, y el
+borde entre los dos es un arco de luz que sale del aro de la marca.
 
-Reglas de los motivos:
-- Line art, trazo de 0.7–1.3px, nunca relleno
-- Opacidad **.05 a .07**. Si se nota, está mal
-- `z-index: -1`, siempre detrás del contenido
-- Posicionados para **sangrar fuera del contenedor** y recortarse
-- Colores de la paleta: `--terracota-luz` para vapor, `--leche` para el corazón
-- Set actual: vapor, corazón, grano de café, vertido
-
-Todo rima porque todo sale de la taza.
+- `data-luz="noche"` o `data-luz="dia"` en la página o en una sección cambia todos los colores.
+- El arco (`.horizonte`) va solo donde la luz cambia. Dos seguidos lo vuelven decoración.
+- Frío a la izquierda, blanco al centro, caliente a la derecha: el mismo orden que el aro.
+- Los íconos son los propios, estilo «mancha de café», y toman su color de la luz de la sección.
 
 ### 4. Honestidad específica en el copy
 
@@ -112,7 +109,7 @@ costar eso:
 
 - **Cero JavaScript.** La página pesa ~44 KB de HTML.
 - **Todo el contenido en el DOM**, visible sin JS.
-- **Cero recursos externos** salvo la tipografía.
+- **Cero recursos externos**: la tipografía se sirve desde `public/fuentes/`.
 - Imágenes con `width`/`height` explícitos, `loading="lazy"`, `alt` descriptivo.
 - Tablas dentro de `overflow-x:auto` propio; el cuerpo nunca scrollea de lado.
 
@@ -204,14 +201,16 @@ todos sus ancestros (ver `scripts/verificar-rutas.mjs`, `opacidadReal`).
 - [ ] ¿Al menos 3 secciones con silueta distinta de las demás?
 - [ ] ¿Al menos una captura real con datos sintéticos, verificada?
 - [ ] ¿La captura prueba un argumento del texto, o solo decora?
-- [ ] ¿Motivos del set de latte art, a opacidad .05–.07, detrás del contenido?
+- [ ] ¿El arco del horizonte aparece solo donde cambia la luz?
+- [ ] ¿Las duraciones y curvas salen de `base.css`, sin ningún otro número?
+- [ ] ¿Todo se recorre con el teclado, y con el teclado nada se anima?
 - [ ] ¿`main{overflow-x:clip}` presente?
 - [ ] ¿Ningún shorthand `padding` en clases que compartan elemento con `.wrap`?
 - [ ] ¿Medido el borde IZQUIERDO REAL del texto a 390px? (≥ 20px, con `Range`, no con la caja)
 - [ ] ¿El reveal arranca en `.3` y no en `0`?
 - [ ] ¿Sección de límites redactada como alcance y sin recomendar competencia?
 - [ ] ¿Al menos un dato numérico verificable por sección argumentativa?
-- [ ] ¿Cero JavaScript?
+- [ ] ¿Cero JavaScript? (menú, capturas ampliadas y selectores salen con `popover` y `:has()`)
 - [ ] ¿Verificado a 1440px **y** 390px sin desbordamiento horizontal?
 - [ ] ¿`prefers-reduced-motion` renderiza la página completa?
 
@@ -222,11 +221,9 @@ todos sus ancestros (ver `scripts/verificar-rutas.mjs`, `opacidadReal`).
 **Sí aplica** a páginas de contenido: `alternativa-panamena`, `ley-81`,
 `fuga-de-ventas`, `supervision`, y las que sigan.
 
-**Cuidado con las páginas con secuencia de hero** (`/` y `/eficore/`). Esas ya
-tienen algo más distintivo que esta fórmula: la secuencia en canvas y la taza.
-Ahí la receta se aplica **a las secciones de contenido que van debajo del hero**,
-no al hero. Reemplazar una animación propia por esta fórmula sería cambiar algo
-único por algo repetible.
+**La portada `/`** tiene un fondo propio en WebGL. Ahí la receta se aplica a las secciones que
+van debajo, no al fondo: cambiarlo por esta fórmula sería perder algo único. `/eficore/` abre con
+una bandeja que se puede usar, y se trata con el mismo cuidado.
 
 ---
 
@@ -235,8 +232,7 @@ no al hero. Reemplazar una animación propia por esta fórmula sería cambiar al
 En noviembre de 2026 las páginas de Eficore pasaron a la identidad de la herramienta
 misma, para que lo que el prospecto ve en la web sea lo que ve al abrir la app.
 
-**Páginas:** `eficore/index.html`, `eficore/alternativa-panamena/index.html` y
-`eficore/ley-81/index.html`. En la portada `index.html` solo cambiaron los íconos y una captura.
+Los valores viven en `src/estilos/base.css`, bajo `[data-luz="dia"]`.
 
 **Colores**
 

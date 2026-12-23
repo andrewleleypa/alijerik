@@ -43,3 +43,8 @@ está así?"*. Las correcciones tácticas pequeñas no lo necesitan; basta el co
   remitentes manda correo comercial a spam **sin error visible** · **revisión programada 8-oct-2026** con
   criterio de aprobación explícito · estado técnico, comandos y 🔴 los cuatro caminos falsos de la sesión
   en [`docs/DMARC.md`](../DMARC.md) · el trabajo pendiente en [`BACKLOG.md` §6](../BACKLOG.md).
+
+- [0006 — El horizonte reemplaza al café, y el movimiento sale de siete valores](0006-el-horizonte-y-el-tacto.md)
+  · *decidido por JC 2026-12-23, en rama hasta su revisión* · fuera la secuencia de latte art de `/eficore/`
+  porque confundía al cliente potencial · la página abre con una bandeja que se usa · una sola idea visual
+  para las diez páginas · rutas y textos legales intactos.

@@ -34,7 +34,6 @@ exactamente la confianza que la captura venía a construir.
 |---|---|---|
 | Las **4 capturas** | **El agente**, con una condición | El login de Eficore es OTP al correo de JC: **JC hace UN login** en el navegador que maneje el agente, y de ahí en adelante la sesión persiste y el agente navega y captura solo. |
 | El **video** `public/eficore-demo.mp4` | **JC** | Es metraje de grabación de pantalla. El agente no puede grabarlo. |
-| Los **177 frames** de `dist/eficore-seq/` | **El agente** | Se re-ensamblan del video con `ffmpeg` según [`video-cards/ENSAMBLE.md`](../video-cards/ENSAMBLE.md). Depende de que JC grabe primero. |
 | Tarjetas y rótulos (`video-cards/render.mjs`) | **El agente** | Son HTML renderizado con Chrome headless. No necesita login. |
 
 ### 🔴 De dónde se captura — regla dura, no negociable
@@ -519,13 +518,20 @@ abrirlos sin leer esa tabla primero.
 
 ---
 
-## 7. Pendientes del rediseño de noviembre de 2026
+## 7. Pendientes del rediseño de diciembre de 2026
 
-Salieron al publicar el rediseño de las páginas de Eficore (`docs/LENGUAJE-VISUAL.md`, sección
-«Páginas de Eficore: la identidad de la herramienta»).
+Salieron del cambio de [`adr/0006`](adr/0006-el-horizonte-y-el-tacto.md). Los tres pendientes técnicos
+de noviembre quedaron resueltos ahí: la imagen para compartir, el contraste del encabezado de
+`/eficore/` y el texto de 11 px de la portada.
 
-- **La imagen para compartir en redes es la anterior.** Al compartir la página en una red
-  social sale la imagen del diseño viejo.
-- **Contraste bajo del encabezado de `/eficore/`.** Ya venía de antes del rediseño.
-- **Un texto gris de 11 px en la portada.** Hay que subirlo de tamaño o de contraste.
-- **Enviar las direcciones a Google Search Console.** Lo hace JC (CLAUDE.md, sección 3).
+- **La mensualidad y la tarifa de Meta.** Desde el 1 de octubre de 2026 Meta cobra también las
+  respuestas del equipo. La página lo dice junto a los precios; falta que JC decida si el $39 lleva
+  al lado «más la tarifa de Meta».
+- **Archivos publicados que ninguna página usa:** `eficore-demo.mp4`, `eficore-demo-poster.jpg` y las
+  seis `eficore-shot-*.jpg`. Las seis son las del punto 0: si se borran, ese punto se cierra.
+- **Cabeceras de seguridad.** `alijerik.com` no manda `Content-Security-Policy`,
+  `Strict-Transport-Security` ni protección contra marcos ajenos. Sin recursos de terceros la política
+  es corta y cabe en `public/_headers`. Al ponerla se comprueba que los rastreadores de Meta sigan
+  recibiendo 200.
+- **Al publicar, enviar las direcciones a Google Search Console** (CLAUDE.md, sección 3). Las rutas no
+  cambian: es solo para que Google vuelva a leerlas pronto. Lo hace JC.
